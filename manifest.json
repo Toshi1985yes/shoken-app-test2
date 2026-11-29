@@ -1,0 +1,9 @@
+{
+  "name": "所見メーカー（小学校）",
+  "short_name": "所見メーカー",
+  "start_url": "./index_ブランド統一版.html",
+  "display": "standalone",
+  "background_color": "#f5f1e7",
+  "theme_color": "#f5f1e7",
+  "icons": [{"src": "icon_shoken.png", "sizes": "512x512", "type": "image/png"}]
+}
