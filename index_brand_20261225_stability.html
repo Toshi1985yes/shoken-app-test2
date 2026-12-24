@@ -240,6 +240,7 @@ button.chip[aria-pressed="true"]{background:#315f4e!important;color:#fff!importa
 #result{white-space:pre-wrap;overflow-wrap:anywhere}
 .act{flex-wrap:wrap}
 .mode-result-text{overflow-wrap:anywhere}
+#quality-note{margin-top:10px;padding:9px 11px;border:1px solid #a97e3c;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -280,9 +281,10 @@ button.chip[aria-pressed="true"]{background:#315f4e!important;color:#fff!importa
 </fieldset>
 
 <fieldset id="unit-field">
-<legend>単元名</legend>
+<legend>単元名・キーワード（任意）</legend>
 <input class="fld" id="unit" type="text" placeholder="例：工業生産を支える運輸と貿易">
 <input class="fld" id="kw" type="text" style="margin-top:8px" placeholder="学習内容のキーワード（、で区切る）例：東京港、輸入品、輸送手段">
+<div class="count" id="context-note">教科共通の文例を1教科分選ぶと、その学習の書き出しに反映します。</div>
 </fieldset>
 
 
@@ -292,7 +294,7 @@ button.chip[aria-pressed="true"]{background:#315f4e!important;color:#fff!importa
 
 
 <details class="compact-options" id="good-options">
-<summary>この子の良さ（学習と学校生活をつなげます）を選ぶ</summary>
+<summary>この子の良さに当てはまる姿を加える（任意）</summary>
 <div class="chips" id="good"></div>
 </details>
 
@@ -312,7 +314,7 @@ button.chip[aria-pressed="true"]{background:#315f4e!important;color:#fff!importa
 <legend>文字数の目安</legend>
 <div class="trow">
 <input class="fld num" id="target" type="number" min="40" max="600" step="10" inputmode="numeric" placeholder="例：200">
-<span>字以内</span>
+<span>字を目安に</span>
 </div>
 <div class="chips">
 <button class="chip" type="button" data-t="100">100字</button>
@@ -321,23 +323,29 @@ button.chip[aria-pressed="true"]{background:#315f4e!important;color:#fff!importa
 <button class="chip" type="button" data-t="300">300字</button>
 <button class="chip" type="button" data-t="">指定なし</button>
 </div>
+<div class="chips" style="margin-top:10px" role="group" aria-label="文字数調整の方針">
+<button class="chip" type="button" data-length-mode="fit" aria-pressed="true">文字数を優先</button>
+<button class="chip" type="button" data-length-mode="all" aria-pressed="false">選択した内容を優先</button>
+</div>
+<div class="count" style="margin-top:6px">文字数を優先する場合も、具体的な姿と最低1件の選択文例は残します。</div>
 </fieldset>
 
 <div class="out">
 <div class="count" style="margin-bottom:6px">所見文の下書き（直接編集できます。項目を変更すると再生成されます。）</div>
 <div id="result" contenteditable="true" role="textbox" aria-label="所見文の下書き（直接編集できます）"></div>
 <div class="row">
-<span class="count" id="count">0文字</span>
+<span class="count" id="count" aria-live="polite">0文字</span>
 <div class="act">
 <button class="btn ghost" id="clear" type="button">選択をリセット</button>
 <button class="btn ghost" id="para" type="button">言い換え</button>
 <button class="btn" id="copy" type="button">コピー</button>
 </div>
 </div>
+<div id="quality-note" class="count" aria-live="polite" hidden></div>
 </div>
 <div class="out" id="dupcheck" style="margin-top:12px">
 <div style="font-weight:700">所見文の重複チェック</div>
-<div class="count" style="margin:6px 0">生成・編集した文章の繰り返し表現を簡易チェックします。内容の類似は完全には判定できません。</div>
+<div class="count" style="margin:6px 0">同じ文や接続表現、語句が似ている文を確認します。意味や事実の正しさを判定する機能ではありません。</div>
 <button class="btn ghost" id="checkdup" type="button">重複をチェック</button>
 <div id="dupresult" style="margin-top:10px" aria-live="polite"></div>
 </div>
@@ -947,86 +955,179 @@ function showGrade(n){
  for(var n=1;n<=6;n++)(function(n){var b=chip(n+"年",function(){
   Array.prototype.forEach.call(w.children,function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");showGrade(n);build()});
   b.setAttribute("data-grade",n);if(n===1)b.setAttribute("aria-pressed","true");w.appendChild(b)})(n)})();
-var EP_NOTE=[];
-function refine(t,tone){
- var n=[],ta=(tone==="a");
- t=t.replace(/\s+/g,"").replace(/[,，]/g,"、").replace(/\./g,"。").replace(/[!！?？]+/g,"").replace(/、{2,}/g,"、").replace(/。{2,}/g,"。").replace(/。$/,"");
- var m=t.match(/^([^、。「」]{1,6})(さん|くん|君|ちゃん)(は|が|の)、?/);
- if(m){t=t.slice(m[0].length);n.push("名前の部分を省きました")}
- var map=[["すごい","すばらしい"],["すごく","とても"],["めっちゃ","とても"],["ちゃんと","しっかりと"],["いっぱい","たくさん"],["いろんな","いろいろな"],["やっぱり","やはり"],["ほんとに","本当に"],["だけど","しかし"],["なので","そのため"],["じゃない","ではない"]],c=0;
- map.forEach(function(p){if(t.indexOf(p[0])>=0){t=t.split(p[0]).join(p[1]);c++}});
- if(/^でも、?/.test(t)){t=t.replace(/^でも、?/,"しかし、");c++}
- if(c)n.push("話し言葉を"+c+"か所直しました");
- var b=t,R=ta?[[/ていた$/,"ていました"],[/ている$/,"ています"],[/できた$/,"できました"],[/なった$/,"なりました"],[/あった$/,"ありました"],[/した$/,"しました"],[/である$/,"です"],[/([えけせてねへめれげぜでべぺ])た$/,"$1ました"]]:[[/ていました$/,"ていた"],[/ています$/,"ている"],[/できました$/,"できた"],[/なりました$/,"なった"],[/ありました$/,"あった"],[/しました$/,"した"],[/([えけせてねへめれげぜでべぺ])ました$/,"$1た"]];
- if(!(ta&&/(ます|ました|です)$/.test(t)))for(var i=0;i<R.length;i++){if(R[i][0].test(t)){t=t.replace(R[i][0],R[i][1]);break}}
- if(t!==b)n.push("文末を"+(ta?"です・ます調":"だ・である調")+"にそろえました");
- else if(ta&&/[るた]$/.test(t)&&!/(ます|ました)$/.test(t))n.push("文末は「です・ます調」に手直ししてください");
- else if(!ta&&/(ます|ました)$/.test(t))n.push("文末は「だ・である調」に手直ししてください");
- return {text:t+"。",notes:n}}
-var OPV=["では、","の学習では、","では、","の学習を通して、"];
-var ENDA=["","ている姿が見られました。","","ていたことが印象的でした。","","ていく様子が見られました。"];
-var ENDB=["","ている姿が見られる。","","ていたことが印象的である。","","ていく様子が見られる。"];
-function vary(t,i){
- var k=(i+vseed),ok=OPV[k%4];
- var m=t.match(/^([^、。]{1,60}?)では、/);if(m&&!/^(国語|書写|算数|理科|社会科?|生活科|音楽|図画工作|図工|家庭科|体育|外国語|道徳|総合)/.test(m[1]))m=null;
- if(m&&ok!=="では、")t=m[1]+ok+t.slice(m[0].length);
- var e=(tone==="a"?ENDA:ENDB)[k%6];
- if(e){if(tone==="a"&&/ていました。$/.test(t))t=t.replace(/ていました。$/,e);
-  else if(tone!=="a"&&/ている。$/.test(t))t=t.replace(/ている。$/,e)}
- return t}
-function end(s){return s.charAt(s.length-1)==="。"?s:s+"。"}
-var info="",vseed=0;
-function build(){
- var items=[],subj="";
- SUBJ.forEach(function(sj){
-  var U=[],V=[];
-  sj.units.forEach(function(gi){DATA[gi].items.forEach(function(it,ii){if(sel[gi+"-"+ii])U.push(it)})});
-  sj.gens.forEach(function(gi){DATA[gi].items.forEach(function(it,ii){if(sel[gi+"-"+ii])V.push(it)})});
-  if(!U.length&&!V.length)return;
-  if(!subj&&["学習面","生活面","行事・特別活動"].indexOf(sj.name)<0)subj=sj.name;
-   U.concat(V).forEach(function(it){
-    var t=it[tone];
-    var ev=it.l.match(/^(学習発表会|運動会|音楽会・学芸会|展覧会・作品展|遠足・校外学習|宿泊行事|委員会・クラブ活動|係活動・代表委員会)・.+[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]$/);
-    if(ev&&t.indexOf(ev[1])!==0)t=ev[1]+"では、"+t;
-    items.push(end(t));
-   });
+// Draft composition is deterministic and local. User observations are never truncated.
+var info="",vseed=0,lengthMode="fit";
+function charCount(t){return Array.from(t||"").length}
+function setLengthMode(mode){
+ lengthMode=mode==="all"?"all":"fit";
+ document.querySelectorAll("[data-length-mode]").forEach(function(b){
+  b.setAttribute("aria-pressed",String(b.getAttribute("data-length-mode")===lengthMode));
  });
- items=items.map(function(t,i){return((["","また、","さらに、","加えて、","そのほか、"][i]||""))+vary(t,i)});
- var unit=document.getElementById("unit").value.trim();
- var ep=document.getElementById("episode").value.trim();
- var tg=parseInt(document.getElementById("target").value,10);
- var kw=document.getElementById("kw").value.split(/[、,，\s]+/).filter(Boolean);
- var kwS=kw.length>1?kw.slice(0,-1).join("、")+"や"+kw[kw.length-1]:(kw[0]||"");
- var head="";
+}
+function showQuality(messages){
+ var el=document.getElementById("quality-note");el.textContent=messages.join("\n");el.hidden=!messages.length;
+}
+function end(s){s=String(s||"").trim();return s&&!/[。！？!?]$/.test(s)?s+"。":s}
+// Split only at punctuation outside Japanese quotes/parentheses; decimal points are untouched.
+function splitObservations(t){
+ var result=[],buff="",stack=[],pairs={"「":"」","『":"』","（":"）","(":")","【":"】"};
+ Array.from(t||"").forEach(function(c){
+  if(pairs[c])stack.push(pairs[c]);
+  else if(stack.length&&c===stack[stack.length-1])stack.pop();
+  if(!stack.length&&!buff&&/[。！？!?]/.test(c)&&result.length){result[result.length-1]+=c;return}
+  if(!stack.length&&c==="\n"){if(buff.trim())result.push(buff.trim());buff="";return}
+  buff+=c;
+  if(!stack.length&&/[。！？!?]/.test(c)){if(buff.trim())result.push(buff.trim());buff=""}
+ });
+ if(buff.trim())result.push(buff.trim());return result;
+}
+// Only convert endings with unambiguous conjugation; leave quoted speech and uncertain wording unchanged.
+function refine(t,style){
+ var ta=style==="a",changed=0,review=0;
+ var a=[
+  ["ていなかった","ていませんでした"],["でいなかった","でいませんでした"],
+  ["ていた","ていました"],["でいた","でいました"],["ている","ています"],["でいる","でいます"],
+  ["できなかった","できませんでした"],["できた","できました"],["できる","できます"],
+  ["なった","なりました"],["なっている","なっています"],["あった","ありました"],
+  ["見られた","見られました"],["感じた","感じました"],["考えた","考えました"],
+  ["まとめた","まとめました"],["調べた","調べました"],["伝えた","伝えました"],
+  ["深めた","深めました"],["広げた","広げました"],["見つけた","見つけました"],
+  ["気づいた","気づきました"],["取り組んだ","取り組みました"],["読み取った","読み取りました"],
+  ["読んだ","読みました"],["書いた","書きました"],["話した","話しました"],
+  ["聞いた","聞きました"],["学んだ","学びました"],["した","しました"],["である","です"],["だった","でした"]
+ ];
+ // Reverse only the listed safe pairs. The original user text remains available in the input.
+ var map=ta?a:a.filter(function(p){return p[1]!=="です"}).map(function(p){return [p[1],p[0]]});
+ map.sort(function(x,y){return y[0].length-x[0].length});
+ var lines=splitObservations(String(t||"").trim()).map(function(line){
+  var p=(line.match(/[。！？!?]$/)||[])[0]||"。",body=line.replace(/[。！？!?]$/,"");
+  if(!body.trim())return line;
+  if(p!=="。"){review++;return body+p}
+  var already=ta?/(ます|ました|ません|ませんでした|です|でした)$/.test(body):!/(ます|ました|ません|ませんでした|です|でした)$/.test(body);
+  if(already)return body+p;
+  if(!ta&&/(かった|くない|くなかった|たい|たくない|たかった|たくなかった)です$/.test(body)){changed++;return body.slice(0,-2)+p}
+  for(var i=0;i<map.length;i++){
+   if(body.endsWith(map[i][0])){body=body.slice(0,-map[i][0].length)+map[i][1];changed++;return body+p}
+  }
+  // In polite style, a plain ending that isn't in the table also needs checking.
+  review++;return body+p;
+ });
+ var notes=[];
+ if(changed)notes.push("文末を"+changed+"か所調整しました");
+ if(review)notes.push(review+"文の文末・表現はご自身で確認してください");
+ return {text:lines.join(""),notes:notes};
+}
+function academicSubject(name){return ["学習面","生活面","行事・特別活動"].indexOf(name)<0}
+function hasConnector(t){return /^(また|さらに|加えて|そのほか|特に|なかでも|そして|一方|しかし|そのため)、/.test(t)}
+function opening(t){
+ var m=t.match(/^([^、。！？]{1,100}?(?:の学習)?では、)/);
+ return m?m[1]:"";
+}
+function varyEnding(t,style,form){
+ if(!form)return t;
+ var suffix=form===1?"姿":"様子";
+ return style==="a"?t.replace(/([てで])いました。$/,function(_,x){return x+"いる"+suffix+"が見られました。"}):
+ t.replace(/([てで])いる。$/,function(_,x){return x+"いる"+suffix+"が見られる。"});
+}
+function composeObservations(rows,style,seed){
+ var priorPrefix="",priorCategory="",priorEnd="",connectors={},out=[];
+ rows.forEach(function(row,i){
+  var t=end(row.text),prefix=opening(t),same=!!prefix&&prefix===priorPrefix&&row.category===priorCategory;
+  if(i&&same)t=t.slice(prefix.length);
+  var family=style==="a"?(/([てで])いました。$/.test(t)?"continuous":""):(/([てで])いる。$/.test(t)?"continuous":"");
+  var form=0;
+  if(family){
+   if(seed%3!==0)form=(seed+i)%3;
+   else if(priorEnd==="continuous:0")form=1;
+   else if(priorEnd==="continuous:1")form=0;
+   t=varyEnding(t,style,form);
+  }
+  if(i&&!hasConnector(t)){
+   // A repeated context can be linked without repeating its subject. Different subjects already identify themselves.
+   var transition=same||row.category!==priorCategory;
+   if(transition){
+    var choices=same?["また","加えて"]:["また"];
+    var c=choices.find(function(x){return !connectors[x]});
+    if(c){t=c+"、"+t;connectors[c]=true}
+   }
+  }
+  var existing=t.match(/^(また|さらに|加えて|そのほか|特に|なかでも|そして)、/);
+  if(existing)connectors[existing[1]]=true;
+  priorPrefix=prefix;priorCategory=row.category;priorEnd=family?family+":"+form:"";out.push(t);
+ });
+ return out.join("");
+}
+function build(){
+ var rows=[],notes=[],omitted=[],duplicates=[],seen=Object.create(null);
+ var unit=document.getElementById("unit").value.trim(),kw=document.getElementById("kw").value.trim().split(/[、,，\s]+/).filter(Boolean);
+ var contextNote=document.getElementById("context-note"),target=parseInt(document.getElementById("target").value,10);
+ var episode=document.getElementById("episode").value.trim(),rf=refine(episode,tone),epS=rf.text;
+ var epnote=document.getElementById("epnote");epnote.textContent=episode?(rf.notes.length?"推敲："+rf.notes.join("／"):"入力した内容を維持しています。"):"";
+ // Keep distinct selected observations. Attach the event context only when it isn't already present.
+ SUBJ.forEach(function(sj){
+  sj.units.concat(sj.gens).forEach(function(gi){
+   DATA[gi].items.forEach(function(it,ii){
+    if(!sel[gi+"-"+ii])return;
+    var t=it[tone],event=it.l.match(/^(学習発表会|運動会|音楽会・学芸会|展覧会・作品展|遠足・校外学習|宿泊行事|委員会・クラブ活動|係活動・代表委員会)・.+[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]$/);
+    if(event&&t.indexOf(event[1])!==0)t=event[1]+"では、"+t;
+    rows.push({text:end(t),category:sj.name,label:sj.name+"／"+it.l,unit:!!DATA[gi].gr,key:gi+"-"+ii});
+   });
+  });
+ });
+ // Unit and keywords provide context only: never invent an achievement from a topic label.
+ contextNote.textContent="教科共通の文例を1教科分選ぶと、その学習の書き出しに反映します。";
  if(unit||kw.length){
-  head=(unit?"「"+unit+"」の学習では、":"学習では、");
-  if(kw.length)head+=kwS+"について進んで調べ、分かったことをもとに自分の考えをまとめ"+(tone==="a"?"ていました":"ている");
-  else head+="意欲的に学び、自分の考えをもって取り組ん"+(tone==="a"?"でいました":"でいる");
-  head=end(head);
+  var academic=rows.filter(function(r){return academicSubject(r.category)}),subjects=Array.from(new Set(academic.map(function(r){return r.category})));
+  var eligible=academic.length&&subjects.length===1&&!academic.some(function(r){return r.unit||!opening(r.text)});
+  if(eligible){
+   var kwS=kw.length>1?kw.slice(0,-1).join("、")+"や"+kw[kw.length-1]:(kw[0]||"");
+   var prefix=unit?(kwS?"「"+unit+"」で"+kwS+"を扱う学習では、":"「"+unit+"」の学習では、"):kwS+"についての学習では、";
+   academic.forEach(function(r){r.text=prefix+r.text.slice(opening(r.text).length)});
+   contextNote.textContent="入力した単元・キーワードを文例の書き出しに反映しました。";
+  }else{
+   contextNote.textContent="単元・キーワードは本文に未反映です。1教科の共通文例を選ぶか、具体的な姿を記述してください（単元別文例の内容は維持します）。";
+   if(unit||kw.length)notes.push("入力した単元・キーワードは本文に未反映です。");
+  }
  }
- var rf=ep?refine(ep,tone):null,epS=rf?rf.text:"";
- var epnote=document.getElementById("epnote");if(epnote)epnote.textContent=rf?(rf.notes.length?"推敲："+rf.notes.join("／"):"推敲：そのまま使えます"):"";
- var A="",B="",cl=closeSel!==null?CLOSE[closeSel][tone]:"";
- if(goodSel!==null){var gd=GOOD[goodSel],ob=["学習中は","授業の中で","日頃から"][(goodSel+vseed)%3],ta=(tone==="a");
-  var op=items.length?ob:(subj?subj+"の学習では、":"学習の場面では、");
-  A=op+gd.act+"ことで、"+(ta?gd.ea:gd.eb)+"。";
-  if(closeSel===null){var cv=vseed%3,hd=(cv===2?"という素敵な":"")+"良さを"+(cv>=1?"、これからも":"")+"大切に";cl=gd.life+hd+(ta?"してください。":"してほしい。")}
-  else B="学校生活でも、"+gd.life+"姿が見られ"+(ta?"ます。":"る。")}
- if(epS&&(head||items.length||A||B)&&!/^(また|さらに|特に|加えて|そして|なかでも|そのほか)/.test(epS))epS=["特に、","なかでも、","また、"][vseed%3]+epS;
- var dropped=0;
- function total(){return head.length+items.join("").length+A.length+B.length+epS.length+cl.length}
- if(tg>0){
-  while(total()>tg&&items.length){items.pop();dropped++}
-  if(total()>tg&&B)B="";
-  if(total()>tg&&cl)cl="";
-  if(total()>tg&&head)head="";
+ if(goodSel!==null&&GOOD[goodSel]){
+  var gd=GOOD[goodSel],act=gd.act.replace(/くれた$/,tone==="a"?"いました":"いる");
+  // Don't assume that a good trait caused improvement in classmates, or that it appeared in a separate setting.
+  rows.push({text:end(act),category:"良さ",label:"良さ／"+gd.n,unit:false});
  }
- res.textContent=head+items.join("")+A+B+epS+cl;
-  info=dropped?"（収まらない"+dropped+"項目を省きました）":"";
-  upd()}
+ // Only discard text-identical duplicates (not merely similar sentences).
+ rows=rows.filter(function(r){
+  var key=r.text;
+  if(seen[key]){duplicates.push(r.label);return false}
+  seen[key]=true;return true;
+ });
+ var close=closeSel!==null&&CLOSE[closeSel]?end(CLOSE[closeSel][tone]):"";
+ function render(){return composeObservations(rows,tone,vseed)+epS+close}
+ if(target>0&&lengthMode==="fit"){
+  // Explicit conclusions may be omitted, but never leave an already selected observation empty.
+  if(charCount(render())>target&&close&&(rows.length||epS)){
+   omitted.push("結び／"+CLOSE[closeSel].l);close="";
+  }
+  while(charCount(render())>target&&rows.length>1){
+   // Preserve a broad view of learning/life/events if possible by removing repeats in a category first.
+   var counts=Object.create(null);rows.forEach(function(r){counts[r.category]=(counts[r.category]||0)+1});
+   var index=-1;
+   for(var i=rows.length-1;i>=0;i--)if(counts[rows[i].category]>1){index=i;break}
+   if(index<0)index=rows.length-1;
+   omitted.push(rows[index].label);rows.splice(index,1);
+  }
+ }
+ res.textContent=render();
+ document.getElementById("dupresult").textContent="";
+ if(duplicates.length)notes.push("完全に同じ文をまとめました："+duplicates.join("、"));
+ if(omitted.length)notes.push("文字数のため省いた選択項目："+omitted.join("、")+"。「選択した内容を優先」で戻せます。");
+ if(target>0&&charCount(res.textContent)>target)notes.push("目安を超えています。具体的な姿や最後の1文は途中で切りません。");
+ showQuality(notes);
+ info=omitted.length?"（"+omitted.length+"項目を省略）":"";
+ upd();
+}
 function upd(){
- var t=res.textContent,n=t.length,tg=parseInt(document.getElementById("target").value,10),status=info||"";
- if(tg>0){status=" ／ 目安"+tg+"字"+status;if(n>tg)status+="（"+(n-tg)+"字超過・要確認）";else if(n>0&&n<tg*0.7)status+="（まだ項目を足せます）";}
+ var t=res.textContent,n=charCount(t),tg=parseInt(document.getElementById("target").value,10),status=info||"";
+ if(tg>0){status=" ／ 目安"+tg+"字"+status;if(n>tg)status+="（"+(n-tg)+"字超過・要確認）";else if(!info&&n>0&&n<tg*0.7)status+="（まだ項目を足せます）";}
  cnt.textContent=n+"文字"+status;
  document.getElementById("live-text").textContent=t||"項目を選ぶと、ここに文章が表示されます。";
  document.getElementById("live-dock-text").textContent=t||"項目を選ぶと所見文がここに表示されます。";
@@ -1036,14 +1137,15 @@ document.getElementById("unit").addEventListener("input",build);
 document.getElementById("kw").addEventListener("input",build);
 document.getElementById("target").addEventListener("input",build);
 Array.prototype.forEach.call(document.querySelectorAll("[data-t]"),function(b){b.onclick=function(){document.getElementById("target").value=this.getAttribute("data-t");build()}});
-res.addEventListener("input",function(){info="";upd()});
+res.addEventListener("input",function(){info="";showQuality([]);document.getElementById("dupresult").textContent="";upd()});
 document.getElementById("live-open").onclick=function(){var p=document.getElementById("live-panel");p.classList.add("show");p.setAttribute("aria-hidden","false")};
 document.getElementById("live-close").onclick=function(){var p=document.getElementById("live-panel");p.classList.remove("show");p.setAttribute("aria-hidden","true")};
 document.getElementById("episode").addEventListener("input",build);
+Array.prototype.forEach.call(document.querySelectorAll("[data-length-mode]"),function(b){b.onclick=function(){setLengthMode(b.getAttribute("data-length-mode"));build()}});
 
 document.getElementById("para").onclick=function(){vseed++;build()};
 document.getElementById("clear").onclick=function(){
- sel={};closeSel=null;goodSel=null;vseed=0;Array.prototype.forEach.call(document.querySelectorAll("#good .chip"),function(b){b.setAttribute("aria-pressed","false")});document.getElementById("episode").value="";document.getElementById("unit").value="";document.getElementById("kw").value="";document.getElementById("target").value="";
+ sel={};closeSel=null;goodSel=null;vseed=0;setLengthMode("fit");Array.prototype.forEach.call(document.querySelectorAll("#good .chip"),function(b){b.setAttribute("aria-pressed","false")});document.getElementById("episode").value="";document.getElementById("unit").value="";document.getElementById("kw").value="";document.getElementById("target").value="";
  Array.prototype.forEach.call(document.querySelectorAll("#groups [data-k],#groups [data-close]"),function(b){b.setAttribute("aria-pressed","false")});build()};
 document.getElementById("copy").onclick=function(){
  var t=res.textContent,btn=this;
@@ -1067,12 +1169,12 @@ function drender(){
 function gv(id){return document.getElementById(id).value}
 function dsaveNow(){
  var a=dload();
- a.unshift({label:gv("dlabel").trim(),time:new Date().toLocaleString("ja-JP"),text:res.textContent,sel:JSON.parse(JSON.stringify(sel)),good:goodSel,close:closeSel,tone:tone,grade:GRADE,tbs:JSON.parse(JSON.stringify(TBS)),unit:gv("unit"),kw:gv("kw"),target:gv("target"),episode:gv("episode"),vseed:vseed,eventRandom:JSON.parse(JSON.stringify(eventRandom))});
+ a.unshift({label:gv("dlabel").trim(),time:new Date().toLocaleString("ja-JP"),text:res.textContent,sel:JSON.parse(JSON.stringify(sel)),good:goodSel,close:closeSel,tone:tone,grade:GRADE,tbs:JSON.parse(JSON.stringify(TBS)),unit:gv("unit"),kw:gv("kw"),target:gv("target"),episode:gv("episode"),vseed:vseed,lengthMode:lengthMode,eventRandom:JSON.parse(JSON.stringify(eventRandom))});
  if(a.length>100)a.length=100;
  document.getElementById("dmsg").textContent=dstore(a)?"保存しました。":"保存できませんでした。";
  drender()}
 function dapply(d){
- sel=d.sel||{};goodSel=(d.good===undefined?null:d.good);closeSel=(d.close===undefined?null:d.close);tone=d.tone||"a";GRADE=d.grade||GRADE;vseed=d.vseed||0;
+ sel=d.sel||{};goodSel=(d.good===undefined?null:d.good);closeSel=(d.close===undefined?null:d.close);tone=d.tone||"a";GRADE=d.grade||GRADE;vseed=d.vseed||0;setLengthMode(d.lengthMode);
  Object.keys(d.tbs||{}).forEach(function(k){if(TBS.hasOwnProperty(k))TBS[k]=d.tbs[k]});
  document.getElementById("unit").value=d.unit||"";document.getElementById("kw").value=d.kw||"";document.getElementById("target").value=d.target||"";document.getElementById("episode").value=d.episode||"";
  showGrade();
@@ -1087,7 +1189,7 @@ function dapply(d){
   else if(tb!==null&&tb!==undefined){var q=tb.split("|");on=(TBS[q[0]]===q[1])}
   if(on!==null)b.setAttribute("aria-pressed",String(on))});
  build();
- if(typeof d.text==="string"){res.textContent=d.text;info="";upd()}}
+ if(typeof d.text==="string"){res.textContent=d.text;info="";showQuality([]);upd()}}
 document.getElementById("dsave").onclick=dsaveNow;
 drender();
 showGrade(5);
@@ -1105,32 +1207,51 @@ document.querySelectorAll("#groups details, main > details").forEach(function(d)
 });
 
 
+// Surface possible repetition without silently discarding similar observations.
+function cleanDup(t){
+ return t.replace(/^(また|さらに|加えて|そのほか|特に|なかでも|そして)、/,"")
+  .replace(/[。！？!?、\s]/g,"")
+  .replace(/([てで])いる(?:姿|様子)が見られました$/,"$1いました")
+  .replace(/([てで])いる(?:姿|様子)が見られる$/,"$1いる");
+}
+function ngrams(t,n){
+ var a=Array.from(t),set=Object.create(null);for(var i=0;i<=a.length-n;i++)set[a.slice(i,i+n).join("")]=true;return set;
+}
+function dice(a,b){
+ var x=Object.keys(a),y=Object.keys(b),overlap=x.filter(function(k){return !!b[k]}).length;
+ return x.length+y.length?2*overlap/(x.length+y.length):0;
+}
 function duplicateCheck(){
- var t=res.textContent.trim(),box=document.getElementById("dupresult");
- box.textContent="";
+ var t=res.textContent.trim(),box=document.getElementById("dupresult");box.textContent="";
  if(!t){box.textContent="チェックする所見文がありません。先に文章を生成してください。";return}
- var sentences=t.split(/[。！？!?]/).map(function(s){return s.trim()}).filter(Boolean);
- var findings=[],connectors=["また","さらに","加えて","そのほか","特に","なかでも","そして"];
+ var sentences=splitObservations(t),findings=[],connectors=["また","さらに","加えて","そのほか","特に","なかでも","そして"],openingCounts=Object.create(null),exact=Object.create(null);
  connectors.forEach(function(c){
-  var n=sentences.filter(function(s){return s.indexOf(c+"、")===0||s.indexOf(c+" ")===0}).length;
+  var n=sentences.filter(function(s){return s.indexOf(c+"、")===0}).length;
   if(n>=2)findings.push("接続表現「"+c+"」が"+n+"回使われています。");
  });
- var openings={};
- sentences.forEach(function(s){
-  var m=s.match(/^(.{1,12}?)(では、|は、|の学習では、)/);
-  if(m){var k=m[1]+m[2];openings[k]=(openings[k]||0)+1}
+ var normalized=sentences.map(function(s,i){
+  var raw=s.replace(/^(また|さらに|加えて|そのほか|特に|なかでも|そして)、/,""),op=opening(raw);
+  if(op)openingCounts[op]=(openingCounts[op]||0)+1;
+  var c=cleanDup(raw);if(c){if(!exact[c])exact[c]=[];exact[c].push(i+1)}
+  var body=cleanDup(op?raw.slice(op.length):raw);
+  return {full:c,body:body,grams:ngrams(body,3)};
  });
- Object.keys(openings).forEach(function(k){if(openings[k]>=2)findings.push("書き出し「"+k+"」が"+openings[k]+"回繰り返されています。")});
- var exact={};
- sentences.forEach(function(s){exact[s]=(exact[s]||0)+1});
- Object.keys(exact).forEach(function(s){if(exact[s]>=2)findings.push("同じ文が"+exact[s]+"回あります："+s+"。")});
+ Object.keys(openingCounts).forEach(function(k){if(openingCounts[k]>=2)findings.push("書き出し「"+k+"」が"+openingCounts[k]+"回繰り返されています。")});
+ Object.keys(exact).forEach(function(k){if(exact[k].length>=2)findings.push("同じ内容・言い換えに近い文："+exact[k].join("・")+"文目")});
+ var similar=[];
+ for(var i=0;i<Math.min(normalized.length,120);i++)for(var j=i+1;j<Math.min(normalized.length,120);j++){
+  var a=normalized[i],b=normalized[j];
+  if(!a.body||!b.body||a.full===b.full||charCount(a.body)<18||charCount(b.body)<18)continue;
+  var ratio=charCount(a.body)/charCount(b.body);if(ratio<0.65||ratio>1.54)continue;
+  var score=dice(a.grams,b.grams);if(score>=0.72)similar.push({i:i+1,j:j+1,score:score});
+ }
+ similar.sort(function(a,b){return b.score-a.score});
+ similar.slice(0,5).forEach(function(p){findings.push("語句が似ている候補："+p.i+"文目と"+p.j+"文目（内容の重複は要確認）")});
  if(findings.length){
   var title=document.createElement("p");title.textContent="確認候補："+findings.length+"件";title.style.fontWeight="700";box.appendChild(title);
   var ul=document.createElement("ul");findings.forEach(function(f){var li=document.createElement("li");li.textContent=f;ul.appendChild(li)});box.appendChild(ul);
-  var note=document.createElement("p");note.textContent="必要に応じて、文章を直接編集してください。チェックは目安で、意図的な繰り返しも検出する場合があります。";note.className="count";box.appendChild(note);
- }else{
-  box.textContent="簡易チェックでは、明確な繰り返しは見つかりませんでした。内容や意味の重複は、読み返して確認してください。";
- }
+  var note=document.createElement("p");note.textContent="必要に応じて直接編集してください。似た表現でも異なる児童の姿を表すことがあります。自動削除はしません。";note.className="count";box.appendChild(note);
+ }else box.textContent="簡易チェックでは、明確な繰り返しは見つかりませんでした。事実や意味の重複は、ご自身で読み返して確認してください。";
 }
 document.getElementById("checkdup").addEventListener("click",duplicateCheck);
 
