@@ -12,354 +12,147 @@
 <link rel="icon" href="icon_shoken.png">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#f2f5f3;--panel:#fff;--ink:#1c2a28;--sub:#5b6b68;--line:#cfd9d5;--acc:#2b6b5a;--accink:#fff;--mark:#f1c84b;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121917;--panel:#1b2623;--ink:#e6eeeb;--sub:#9db0ab;--line:#33433f;--acc:#6fc3a8;--accink:#0c1613;--mark:#c9a02c}}
-:root[data-theme="dark"]{--bg:#121917;--panel:#1b2623;--ink:#e6eeeb;--sub:#9db0ab;--line:#33433f;--acc:#6fc3a8;--accink:#0c1613;--mark:#c9a02c}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{color-scheme:light;--bg:#f2f5f4;--panel:#fff;--ink:#203849;--sub:#51666d;--line:#c9d8d5;--acc:#286453;--accink:#fff;--mark:#deb744;--soft:#e8f3ee}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;line-height:1.7}
-main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
-h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.5rem;margin:0 0 4px;letter-spacing:.04em}
-.lead{color:var(--sub);font-size:.9rem;margin:0 0 20px}
-fieldset{border:0;border-left:4px solid var(--acc);background:var(--panel);margin:0 0 14px;padding:12px 14px}
-legend{font-weight:700;padding:0 6px;margin-left:-6px;font-size:.95rem}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-button.chip{font:inherit;font-size:.88rem;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;cursor:pointer;min-height:40px}
-button.chip[aria-pressed="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-button:focus-visible,textarea:focus-visible,input.fld:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-.trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-input.num{width:6.5em}
-textarea,input.fld{width:100%;font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;border-radius:6px;resize:vertical}
-.out{background:var(--panel);border:1px solid var(--line);padding:14px;margin-top:6px}
-#result{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.02rem;min-height:9em;line-height:1.9}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
-.count{color:var(--sub);font-size:.85rem}
-.act{display:flex;gap:8px}
-button.btn{font:inherit;font-weight:700;padding:10px 16px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--accink);cursor:pointer;min-height:44px}
-button.btn.ghost{background:transparent;color:var(--acc)}
-.sub{font-size:.8rem;color:var(--sub);margin:12px 0 6px;font-weight:700}
-.sub2{font-size:.78rem;color:var(--sub);margin:8px 0 4px}
-summary{cursor:pointer;color:var(--sub);font-size:.85rem;padding:4px 0 8px}
-.note{font-size:.8rem;color:var(--sub);margin-top:14px}
-/* --- Design refresh: sage + navy; visual-only overrides --- */
-:root{--bg:#f3f6f2;--panel:#ffffff;--ink:#24364b;--sub:#64746f;--line:#dce5df;--acc:#477d68;--accink:#fff;--mark:#d5b65b}
-body{background:linear-gradient(180deg,#e9f0e9 0,#f5f7f3 240px,#f3f6f2 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif}
-main{max-width:900px;padding:24px 18px 56px}
-h1{font-family:inherit;font-size:clamp(1.45rem,3vw,2rem);font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(120deg,#233b55,#2f526c 72%,#477d68);padding:24px 22px 14px;border-radius:22px 22px 8px 8px;margin:0;box-shadow:0 8px 24px rgba(31,55,74,.13)}
-h1:before{content:"✦  ";color:#b6d3bf}
-.lead{background:#fff;color:#5f716b;padding:12px 20px 18px;border-radius:0 0 18px 18px;margin:0 0 22px;box-shadow:0 5px 18px rgba(31,55,74,.06);font-size:.94rem}
-fieldset{border:1px solid #dce5df;border-left:5px solid #719b7d;background:var(--panel);margin:0 0 16px;padding:17px 18px 19px;border-radius:16px;box-shadow:0 4px 14px rgba(32,57,49,.045)}
-legend{font-size:1rem;font-weight:800;color:#2b465c;padding:0 8px;letter-spacing:.015em}
-.chips{gap:9px}
-button.chip{background:#f5f8f5;border-color:#d8e3dc;border-radius:12px;padding:9px 14px;min-height:44px;transition:background .15s,border-color .15s,transform .15s}
-button.chip[aria-pressed="true"]{background:#477d68;border-color:#477d68;color:white;box-shadow:0 3px 8px rgba(71,125,104,.16)}
-button.chip:active,button.btn:active{transform:translateY(1px)}
-textarea,input.fld{background:#fbfcfb;border:1px solid #d5e0da;border-radius:12px;padding:12px 14px;color:#263c4d}
-textarea{min-height:92px}
-input.num{max-width:160px}
-button.btn{border-radius:12px;border:1px solid #477d68;background:linear-gradient(135deg,#477d68,#2d675a);color:#fff;box-shadow:0 3px 9px rgba(50,105,85,.14);padding:11px 17px}
-button.btn.ghost{background:#fff;color:#477d68;border-color:#bdd2c5;box-shadow:none}
-.out{background:#fff;border:1px solid #dce5df;padding:17px 18px;margin-top:16px;border-radius:16px;box-shadow:0 4px 15px rgba(32,57,49,.055)}
-#result{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:#fffdf8;border:1px solid #e5dfd2;border-radius:13px;padding:16px;min-height:10em;line-height:1.95;color:#25384c}
-.row{gap:12px}
-.act{gap:8px;flex-wrap:wrap}
-.count{color:#6b7b75}
-.sub,.sub2{color:#687a73}
-summary{color:#38566b;font-weight:700}
-#dupcheck{border:1px solid #bcd5c8;background:linear-gradient(140deg,#f5faf6,#fff);border-radius:16px;padding:18px}
-#dupcheck>div:first-child{font-size:1.02rem;color:#2e5b49}
-#checkdup{font-weight:700}
-#dupresult{border-radius:12px}
-#dlist{margin-top:10px}
-.note{background:#edf3ee;border-radius:12px;padding:14px;color:#5c7168;line-height:1.8}
-:focus-visible{outline:3px solid #d3b459!important;outline-offset:2px}
-@media(min-width:760px){main{padding-top:32px}fieldset{padding:19px 22px 22px}#result{font-size:1.06rem}}
-@media(max-width:600px){main{padding:14px 12px 36px}h1{padding:20px 16px 12px;border-radius:18px 18px 8px 8px;font-size:1.35rem}.lead{padding:10px 16px 15px;margin-bottom:16px;font-size:.88rem}fieldset{padding:14px 13px 16px;border-radius:14px}legend{font-size:.92rem}button.chip{padding:8px 11px;font-size:.85rem}.out{padding:13px;border-radius:14px}.row{align-items:flex-start}.act{width:100%}.act button{flex:1 1 auto}#result{min-height:8em;padding:12px}button.btn{padding:10px 13px}}
-/* Dark mode is intentionally softened to retain contrast while matching the redesign. */
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#18231f;--panel:#202e29;--ink:#e7f0eb;--sub:#a8b9b1;--line:#3b5148;--acc:#78b394;--accink:#13241c;--mark:#d3b45a}body{background:var(--bg)}h1{color:white}fieldset,.out,#lead{box-shadow:none}textarea,input.fld{background:#1b2924;color:#e7f0eb;border-color:#43584e}#result{background:#28332d;color:#e8eee9;border-color:#4c5c50}#dupcheck{background:#20312a}button.btn.ghost{background:transparent;color:var(--acc)}.note{background:#26372f;color:var(--sub)}}
-
-
-/* Brand header: warm stationery-inspired identity */
-.brand-header{display:flex;align-items:center;gap:15px;background:#f8f5ec;border:1px solid #dfe5d8;border-radius:22px;padding:15px 17px;margin-bottom:0;box-shadow:0 5px 16px rgba(39,61,49,.05)}
-.brand-icon{width:72px;height:72px;flex:0 0 72px;border-radius:18px;object-fit:cover}
-.brand-title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:1.48rem;font-weight:700;color:#233b55;letter-spacing:.045em;line-height:1.3}
-.brand-tag{font-size:.82rem;color:#64806f;letter-spacing:.07em;margin-top:3px}
-.brand-header .lead{background:transparent;padding:0;color:#61746b;box-shadow:none;margin:8px 0 0;font-size:.88rem}
-@media(max-width:480px){.brand-header{gap:12px;padding:12px;border-radius:18px}.brand-icon{width:60px;height:60px;flex-basis:60px;border-radius:15px}.brand-title{font-size:1.25rem}}
-
-
-/* Accessibility fix: keep chip labels readable in dark appearance. */
-@media (prefers-color-scheme:dark){
- button.chip{background:#293a33!important;color:#f3f7f4!important;border-color:#60766a!important}
- button.chip[aria-pressed="true"]{background:#477d68!important;color:#fff!important;border-color:#477d68!important}
-}
-.event-panel{margin-top:8px;padding:8px 10px;border-left:3px solid var(--accent);border-radius:10px;background:var(--panel)}
-.event-parent{font-weight:700;border-color:var(--accent)!important}
-.event-parent[aria-expanded="true"]:after{content:"　－"}
-.event-parent[aria-expanded="false"]:after{content:"　＋"}
-.event-group{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 12px}
-.event-group summary{padding:10px 2px;color:var(--ink);font-size:.92rem}
-.event-group .chips{padding:0 0 8px}
-.event-random-actions{padding:0 0 10px}
-.event-reroll{font-size:.8rem;padding:6px 10px!important}
-.event-group summary:after{content:"＋";float:right;color:var(--sub)}
-.event-group[open] summary:after{content:"－"}
-
-
-
-/* Readability refresh: fixed high-contrast light palette, independent of device dark mode. */
-:root{color-scheme:light!important;--bg:#f4f6f8!important;--panel:#ffffff!important;--ink:#172b4d!important;--sub:#40536b!important;--line:#aebdce!important;--acc:#155e75!important;--accink:#ffffff!important;--mark:#f4b400!important}
-body{background:#f4f6f8!important;color:#172b4d!important;font-size:17px!important;line-height:1.75!important}
-main{max-width:820px!important;padding:18px 14px 44px!important}
-.brand-header{background:#ffffff!important;border:2px solid #aebdce!important;box-shadow:0 3px 12px rgba(23,43,77,.08)!important}
-.brand-title{color:#17365d!important;font-size:1.65rem!important}
-.brand-tag,.brand-header .lead{color:#334e68!important}
-.lead{font-size:1rem!important}
-fieldset{background:#ffffff!important;border:1.5px solid #aebdce!important;border-left:6px solid #155e75!important;box-shadow:0 2px 8px rgba(23,43,77,.06)!important;padding:16px!important;margin-bottom:12px!important}
-legend{color:#17365d!important;font-size:1.12rem!important;font-weight:800!important}
-.chips{gap:8px!important}
-button.chip{background:#edf3f8!important;color:#17365d!important;border:1.5px solid #8da5bd!important;border-radius:12px!important;font-size:1rem!important;font-weight:600!important;padding:10px 14px!important;min-height:48px!important}
-button.chip[aria-pressed="true"]{background:#155e75!important;color:#ffffff!important;border:2px solid #0b4658!important;box-shadow:0 2px 5px rgba(21,94,117,.2)!important}
-button.btn{background:#155e75!important;color:#ffffff!important;border:2px solid #0b4658!important;font-size:1rem!important;min-height:48px!important;padding:11px 16px!important}
-button.btn.ghost{background:#ffffff!important;color:#155e75!important;border:2px solid #155e75!important}
-textarea,input.fld{background:#ffffff!important;color:#172b4d!important;border:1.5px solid #829ab1!important;font-size:1.05rem!important;padding:13px!important;min-height:48px}
-textarea{min-height:110px!important}
-#result{background:#ffffff!important;color:#172b4d!important;border:2px solid #829ab1!important;font-size:1.12rem!important;line-height:2!important;padding:16px!important}
-.count,.sub,.sub2,.note{color:#40536b!important;font-size:.95rem!important}
-summary{color:#17365d!important;font-size:1rem!important;font-weight:800!important;padding:10px 2px!important}
-.subject-options{margin-top:4px}
-.subject-options>summary{background:#eaf1f7!important;border:1.5px solid #9bb0c4!important;border-radius:10px!important;padding:11px 14px!important}
-.subject-options[open]>summary{background:#dceaf2!important;border-color:#155e75!important}
-.event-panel{background:#f4f7fa!important;border:1px solid #aebdce!important;padding:8px!important}
-.event-parent{background:#e5edf4!important;color:#17365d!important}
-.event-group{background:#ffffff!important;border:1.5px solid #aebdce!important}
-.event-group>summary{font-size:1rem!important}
-.out,#dupcheck{background:#ffffff!important;border:1.5px solid #aebdce!important;box-shadow:0 2px 8px rgba(23,43,77,.06)!important}
-.note{background:#edf3f8!important;padding:14px!important}
-:focus-visible{outline:3px solid #f4b400!important;outline-offset:3px!important}
-@media(prefers-color-scheme:dark){
- :root{color-scheme:light!important;--bg:#f4f6f8!important;--panel:#ffffff!important;--ink:#172b4d!important;--sub:#40536b!important;--line:#aebdce!important;--acc:#155e75!important;--accink:#ffffff!important;--mark:#f4b400!important}
- body{background:#f4f6f8!important;color:#172b4d!important}
- .brand-header,fieldset,.out,#dupcheck,.event-group{background:#ffffff!important;color:#172b4d!important}
- textarea,input.fld,#result{background:#ffffff!important;color:#172b4d!important}
- button.chip{background:#edf3f8!important;color:#17365d!important}
- button.chip[aria-pressed="true"],button.btn{background:#155e75!important;color:#ffffff!important}
- button.btn.ghost{background:#ffffff!important;color:#155e75!important}
-}
-@media(max-width:600px){
- body{font-size:17px!important}
- main{padding:12px 10px 34px!important}
- .brand-title{font-size:1.45rem!important}
- legend{font-size:1.05rem!important}
- button.chip{font-size:.98rem!important;padding:10px 12px!important;min-height:48px!important}
- .act{width:100%}
- .act button{flex:1 1 100%}
-}
-
-
-/* Final usability refinements */
-body,button,input,textarea,summary,.brand-title,#result,h1{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif!important}
-#grade{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important}
-#grade button.chip{width:100%!important;min-width:0!important;padding:10px 2px!important;text-align:center!important;border-radius:10px!important}
-.compact-options{margin:8px 0 12px!important;padding:0 12px!important;border:1.5px solid #aebdce!important;border-radius:12px!important;background:#fff!important}
-.compact-options>summary{padding:12px 2px!important;color:#17365d!important;font-weight:800!important}
-.compact-options[open]>summary{border-bottom:1px solid #d5dfE8!important;margin-bottom:10px!important}
-@media(max-width:380px){#grade{gap:5px!important}#grade button.chip{font-size:.9rem!important}}
-
-
-/* Live preview for phone use */
-body{padding-bottom:78px!important}
-#live-dock{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#17365d;color:#fff;box-shadow:0 -3px 14px rgba(20,40,60,.18)}
-#live-count{font-weight:800;white-space:nowrap}
-#live-open,#live-close{font:inherit;font-weight:700;border:1px solid #fff;border-radius:10px;padding:9px 13px;background:#fff;color:#17365d;min-height:42px}
-#live-panel{position:fixed;z-index:1001;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));max-height:58vh;overflow:auto;background:#fff;color:#172b4d;border:2px solid #155e75;border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.22);display:none}
-#live-panel.show{display:block}
-.live-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
-#live-text{font-size:1rem;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3em}
-#live-hint{margin-top:10px}
-
-
-/* Two-mode interface, accessible colors and restrained motion */
-:root{color-scheme:light;--bg:#f3f6f2;--panel:#fff;--ink:#24364b;--sub:#64746f;--line:#dce5df;--acc:#477d68;--accink:#fff;--mark:#d5b65b}
-@media(prefers-color-scheme:dark){:root{color-scheme:light}}
 [hidden]{display:none!important}
-button,.entry-card{ -webkit-appearance:none;appearance:none; }
-button.btn{background:#477d68!important;color:#fff!important;border-color:#477d68!important}
-button.btn.ghost{background:#fff!important;color:#315d4d!important;border-color:#477d68!important}
-button.chip{background:#fff!important;color:#24364b!important;border-color:#b8c9bf!important}
-button.chip[aria-pressed="true"]{background:#315f4e!important;color:#fff!important;border-color:#315f4e!important}
-#live-dock{background:#17365d!important;color:#fff!important}
-#live-dock button{background:#fff!important;color:#17365d!important;border:1px solid #fff!important;border-radius:9px;padding:9px 12px;font-weight:700}
-.entry-screen{padding:16px 0 12px;animation:screenIn .28s ease both}
-.entry-title{font-size:1.28rem;font-weight:800;color:#17365d;margin:4px 0 6px}
-.entry-intro{color:#40536b;margin:0 0 18px;font-size:.94rem}
-.entry-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:2px solid #b8c9bf;border-radius:18px;padding:18px 16px;margin:0 0 14px;color:#17365d;box-shadow:0 3px 12px rgba(23,43,77,.07);min-height:108px;cursor:pointer;transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
-.entry-card:active,button:active{transform:scale(.975)}
-.entry-card:hover{border-color:#477d68;box-shadow:0 6px 18px rgba(23,43,77,.12)}
-.entry-icon{width:52px;height:52px;flex:0 0 52px;border-radius:15px;display:grid;place-items:center;background:#eaf1ed;font-size:1.75rem}
-.entry-card strong{display:block;font-size:1.1rem;margin-bottom:3px}
-.entry-card small{display:block;color:#40536b;font-size:.86rem;line-height:1.5}
-.entry-arrow{margin-left:auto;font-size:1.5rem;color:#477d68}
-.entry-back{margin:10px 0 14px}.entry-back button{width:100%}
-.entry-section{background:#fff;border:1.5px solid #b8c9bf;border-radius:16px;padding:14px;margin:0 0 12px}
-.entry-search-card{background:#fff;border:1.5px solid #b8c9bf;border-radius:14px;padding:14px;margin-top:14px;animation:cardIn .24s ease both}
-#mode-caption{font-weight:800;color:#155e75;margin:4px 0 12px}
-.mode-progress{display:flex;gap:6px;margin:0 0 14px;align-items:center}
-.mode-progress span{height:5px;flex:1;border-radius:8px;background:#dce5df;transition:background .25s ease,transform .25s ease}
-.mode-progress span.on{background:#477d68;transform:scaleY(1.35)}
-#live-panel{background:#fff!important;color:#172b4d!important;animation:panelIn .22s ease both}
-#live-text{white-space:pre-wrap}
-.flash-update{animation:previewFlash .55s ease}
-@keyframes screenIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
-@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes previewFlash{0%,100%{background:transparent}35%{background:#e8f4ec}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-
-/* 2026-12-15 usability improvements */
-.mode-search-list{display:grid;gap:10px;margin-top:12px}
-.mode-result{background:#fff;border:1.5px solid #c6d5cc;border-radius:13px;padding:12px;color:#24364b}
-.mode-result-meta{font-size:.78rem;color:#60746b;margin-bottom:5px}
-.mode-result-text{line-height:1.75;margin-bottom:10px}
-.mode-result button{width:100%}
-#live-dock{align-items:center;gap:10px}
-#live-dock #live-count{font-size:.82rem;flex:0 0 auto}
-#live-dock #live-dock-text{display:block;flex:1;min-width:0;max-height:3.2em;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;line-height:1.55}
-#live-open{flex:0 0 auto;min-width:48px;padding:8px 10px!important}
-.quick-guide{background:#eef4ef;border:1px solid #c9d9ce;border-radius:14px;padding:12px;margin:10px 0 14px}
-.quick-guide>strong{display:block;color:#244d3c;margin-bottom:9px}
-.quick-guide p{font-size:.78rem;color:#52665b;margin:8px 0 0}
-.quick-guide-buttons{display:flex;flex-wrap:wrap;gap:7px}
-.quick-guide-buttons button{background:#fff;color:#244d3c;border:1px solid #9db8a6;border-radius:20px;padding:8px 12px;font-weight:700}
-.quick-guide-buttons button:active{background:#dcebe1}
-@media(max-width:390px){#live-dock{padding-left:9px;padding-right:9px;gap:7px}#live-dock #live-count{font-size:.72rem}#live-dock #live-dock-text{font-size:.72rem}#live-open{padding:7px!important}}
-
-#episode{min-height:96px;resize:vertical}
-#result{white-space:pre-wrap;overflow-wrap:anywhere}
-.act{flex-wrap:wrap}
-.mode-result-text{overflow-wrap:anywhere}
-#quality-note{margin-top:10px;padding:9px 11px;border:1px solid #a97e3c;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+html{scroll-padding-bottom:100px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:0 auto;padding:16px 14px 30px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.48;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.brand-header{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:18px}
+.brand-icon{width:54px;height:54px;border-radius:13px}
+h1{font-size:1.35rem;letter-spacing:.025em;line-height:1.3;margin:0;font-weight:800;color:#183c50}
+.brand-header p{margin:3px 0 0;font-size:.86rem;color:var(--sub)}
+h2{font-size:1.22rem;line-height:1.4;margin:0 0 14px;color:#183c50}
+h3{font-size:1.04rem;margin:0;font-weight:800}
+h4{font-size:1rem;margin:20px 0 6px}
+.screen-head{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+.screen-head h2{margin:0}
+.back{background:none;border:0;color:var(--acc);font-weight:700;padding:10px 6px;min-height:44px}
+.entry-card{width:100%;display:flex;align-items:center;gap:12px;text-align:left;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:16px;margin:0 0 12px;padding:18px 14px;min-height:96px}
+.entry-card strong{display:block;font-size:1.12rem}.entry-card small{display:block;line-height:1.5;color:var(--sub);font-size:.9rem}
+.entry-icon{width:48px;height:48px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;background:var(--soft);font-size:1.5rem}
+.arrow{margin-left:auto;font-size:1.7rem;color:var(--acc)}
+.surface{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.field{display:grid;gap:6px;margin:0 0 13px}
+.field:last-child{margin-bottom:0}
+label{font-weight:700;font-size:.89rem;color:#3c5562}
+.fld{width:100%;min-height:46px;border:1px solid #9bb4ae;border-radius:10px;padding:10px 12px;background:#fff;font-size:1rem}
+select.fld{appearance:none;cursor:pointer;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,#45655f 50%),linear-gradient(135deg,#45655f 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 11px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+textarea.fld{resize:vertical;min-height:96px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#edf2f0;border:1px solid var(--line);padding:4px;border-radius:12px;margin:0 0 16px}
+.tab{border:0;min-height:44px;border-radius:9px;background:transparent;font-weight:750;color:var(--acc)}
+.tab[aria-pressed=true]{background:var(--acc);color:#fff}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 1px 8px}
+.finish .section-head{margin-top:0}
+.count{color:var(--sub);font-size:.85rem;line-height:1.5;margin:5px 0}
+.examples{display:grid;gap:8px;margin-bottom:12px}
+.example-card{display:block;width:100%;text-align:left;padding:12px 13px;border:1px solid var(--line);background:white;border-radius:12px;min-height:70px;color:var(--ink)}
+.example-card[aria-pressed=true]{background:var(--soft);border:2px solid var(--acc);padding:11px 12px}
+.example-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
+.example-label{font-size:.9rem;font-weight:750;line-height:1.5}
+.example-action{color:var(--acc);font-size:.85rem;font-weight:750;margin-left:auto;white-space:nowrap}
+.example-text{font-size:.94rem;line-height:1.72;overflow-wrap:anywhere}
+.example-meta{font-size:.78rem;color:var(--sub);margin-bottom:5px}
+.paging{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 14px}
+.mini-btn,.btn{min-height:44px;border:1px solid var(--acc);border-radius:9px;padding:9px 13px;font-weight:700;background:var(--acc);color:white}
+.mini-btn,.btn.ghost{background:white;color:var(--acc)}
+.btn.primary{width:100%;margin-top:12px}
+.btn.danger{background:#fff;color:#963e3e;border-color:#cf9e9e;margin-top:14px}
+summary{cursor:pointer;font-weight:750;min-height:38px;padding:4px 0;line-height:1.5;color:#1e4558}
+details[open]>summary{margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.selected-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:9px 0}
+.selected-row:last-child{border-bottom:0}.selected-body{flex:1;font-size:.88rem;overflow-wrap:anywhere}.selected-row .mini-btn{font-size:.81rem;flex-shrink:0;padding:7px 8px}
+#result{min-height:130px;white-space:pre-wrap;border:1px solid #9bb4ae;border-radius:10px;padding:12px;line-height:1.95;overflow-wrap:anywhere;background:#fafdfb}
+#quality-note,#tool-status{white-space:pre-wrap}
+#quality-note:not([hidden]){background:#fff5d8;padding:10px;border-radius:8px}
+.search-row,.tool-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.search-row .fld{flex:1;width:auto;min-width:0}
+.search-row .btn{flex-shrink:0}
+.note{font-size:.87rem;color:var(--sub);padding:12px 0}
+#live-dock{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;gap:10px;background:#193d4f;color:white;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:10;box-shadow:0 -3px 15px #162c4630}
+#live-count{white-space:nowrap;font-weight:750;font-size:.86rem}
+#live-dock-text{min-width:0;flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:.78rem}
+#live-open{border:0;border-radius:9px;background:#fff;color:#193d4f;font-weight:750;font-size:.9rem;padding:10px 12px;min-height:44px;white-space:nowrap}
+@media(min-width:680px){main{padding:24px 20px 40px}.surface{padding:18px}}
+@media(max-width:380px){main{padding:10px}.surface{padding:12px}.example-card{padding:10px}.example-card[aria-pressed=true]{padding:9px}}
 </style>
 </head>
 <body>
 <main>
 <header class="brand-header">
-<img class="brand-icon" src="icon_shoken.png" alt="所見メーカーのアイコン">
-<div><div class="brand-title">所見メーカー</div><div class="brand-tag">小学校 · 子どもの成長を言葉に</div>
-<p class="lead">当てはまる姿を選ぶと、所見文の下書きができます。児童の名前や成績は入力しません。</p></div>
+<img class="brand-icon" src="icon_shoken.png" alt="">
+<div><h1>所見メーカー</h1><p>小学校 · 子どもの成長を言葉に</p></div>
 </header>
-<section id="home-screen" class="entry-screen">
- <div class="entry-title">所見の作り方を選んでください</div>
- <p class="entry-intro">目的に合わせて、3ステップを目安に所見を作成できます。</p>
- <button type="button" class="entry-card" id="open-search-mode"><span class="entry-icon">🔎</span><span><strong>文例検索モード</strong><small>教科・学年・単元・キーワードを組み合わせて探します。</small></span><span class="entry-arrow">›</span></button>
- <button type="button" class="entry-card" id="open-pro-mode"><span class="entry-icon">📝</span><span><strong>プロモード</strong><small>学習面・生活面・行事から、子どもの姿を選んで文章を組み立てます。</small></span><span class="entry-arrow">›</span></button>
- <p class="note">登録された文例を組み合わせて、所見の下書きを作成できます。</p>
+<section id="home-screen" class="screen">
+ <h2>所見の作り方を選ぶ</h2>
+ <button type="button" class="entry-card" id="open-pro-mode"><span class="entry-icon">📝</span><span><strong>所見を作る</strong><small>学習面・生活面から児童の姿を選ぶ</small></span></button>
+ <button type="button" class="entry-card" id="open-search-mode"><span class="entry-icon">🔎</span><span><strong>文例を検索</strong><small>学年・教科・単元・言葉から探す</small></span></button>
+ <p class="note">児童の名前や成績は入力せず、当てはまる姿を選び、先生ご自身の言葉で仕上げてください。</p>
 </section>
-<section id="pro-menu" class="entry-screen" hidden>
- <div class="entry-back"><button type="button" class="btn ghost" id="pro-back">← 最初の画面へ戻る</button></div>
- <div class="entry-title">プロモード</div><p class="entry-intro">① 学習面か生活面・行事を選び、②内容、③子どもの姿を選びます。</p>
- <button type="button" class="entry-card" id="open-learning"><span class="entry-icon">📚</span><span><strong>学習面</strong><small>教科・単元・学習活動・学び方から選びます。</small></span><span class="entry-arrow">›</span></button>
- <button type="button" class="entry-card" id="open-life"><span class="entry-icon">🌱</span><span><strong>生活面・行事</strong><small>日常の姿、係活動、学校行事での活躍から選びます。</small></span><span class="entry-arrow">›</span></button>
+<section id="search-screen" class="screen" hidden>
+ <div class="screen-head"><button type="button" class="back" id="search-back">ホーム</button><h2>文例を検索</h2></div>
+ <div class="surface">
+ <label for="mode-search-word">キーワード</label>
+ <div class="search-row"><input class="fld" id="mode-search-word" type="search" placeholder="例：算数 2年"><button class="btn" type="button" id="mode-search-run">検索</button></div>
+ <p class="count" id="mode-search-status" aria-live="polite">教科・学年・単元などをスペースで区切って入力できます。</p>
+ </div>
+ <div id="mode-search-list" class="examples" aria-label="検索結果一覧"></div>
+ <div id="search-pages" class="paging" hidden></div>
 </section>
-<section id="search-screen" class="entry-screen" hidden>
- <div class="entry-back"><button type="button" class="btn ghost" id="search-back">← 最初の画面へ戻る</button><button type="button" class="btn ghost" id="search-to-pro">プロモードへ →</button></div>
- <div class="entry-title">文例検索モード</div><p class="entry-intro">教科・学年・単元・分類・文章中の言葉をまとめて検索できます。</p>
- <div class="entry-section"><div class="trow"><input class="fld" id="mode-search-word" type="search" placeholder="例：算数 2年生／理科 5年 天気" aria-label="文例検索キーワード"><button class="btn" type="button" id="mode-search-run">検索</button></div><div class="count">複数の言葉はスペースで区切って検索できます。学年指定時は学年別文例を優先し、学年共通の文例も表示します。</div><div id="mode-search-status" class="count" aria-live="polite" style="margin-top:8px">キーワードを入力して検索してください。</div></div> <div id="mode-search-card" class="entry-search-card" hidden><div class="count" id="mode-search-index"></div><div id="mode-search-text" style="line-height:1.9;margin:10px 0 14px"></div><div class="act"><button class="btn ghost" type="button" id="mode-search-next">別の文例を見る</button><button class="btn" type="button" id="mode-search-use">この文例を使う</button></div></div>
- <div id="mode-search-list" class="mode-search-list" aria-label="検索結果一覧"></div>
-</section>
-<section id="work-screen" hidden>
- <div class="entry-back"><button type="button" class="btn ghost" id="work-back">← 前の画面へ戻る</button></div>
- <div class="mode-progress" aria-label="操作の進行状況"><span id="progress-one"></span><span id="progress-two"></span><span id="progress-three"></span></div>
- <div id="mode-caption"></div>
-<div id="quick-guide" class="quick-guide"><strong>まずは内容を選びましょう</strong><div id="quick-guide-buttons" class="quick-guide-buttons"></div><p>項目を選ぶと、下の所見文にすぐ反映されます。</p></div>
-
-<fieldset id="grade-field">
-<legend>学年（単元別文例が切り替わります）</legend>
-<div class="chips" id="grade"></div>
-</fieldset>
-
-<fieldset id="unit-field">
-<legend>単元名・キーワード（任意）</legend>
-<input class="fld" id="unit" type="text" placeholder="例：工業生産を支える運輸と貿易">
-<input class="fld" id="kw" type="text" style="margin-top:8px" placeholder="学習内容のキーワード（、で区切る）例：東京港、輸入品、輸送手段">
-<div class="count" id="context-note">教科共通の文例を1教科分選ぶと、その学習の書き出しに反映します。</div>
-</fieldset>
-
-
-<div id="groups"></div>
-
-
-
-
-<details class="compact-options" id="good-options">
-<summary>この子の良さに当てはまる姿を加える（任意）</summary>
-<div class="chips" id="good"></div>
-</details>
-
-<fieldset id="episode-field">
-<legend>児童の具体的な姿（任意）</legend>
-<textarea id="episode" class="fld" rows="3" aria-describedby="episode-help" placeholder="例：友達の考えと自分の考えを比べ、ノートに違いを整理していました。"></textarea>
-<div id="episode-help" class="count">児童を特定できる情報は入力しないでください。文字数を調整しても、この記述は省きません。</div>
-<div id="epnote" class="count" aria-live="polite"></div>
-</fieldset>
-
-<fieldset>
-<legend>文体</legend>
-<div class="chips" id="tone"></div>
-</fieldset>
-
-<fieldset>
-<legend>文字数の目安</legend>
-<div class="trow">
-<input class="fld num" id="target" type="number" min="40" max="600" step="10" inputmode="numeric" placeholder="例：200">
-<span>字を目安に</span>
-</div>
-<div class="chips">
-<button class="chip" type="button" data-t="100">100字</button>
-<button class="chip" type="button" data-t="150">150字</button>
-<button class="chip" type="button" data-t="200">200字</button>
-<button class="chip" type="button" data-t="300">300字</button>
-<button class="chip" type="button" data-t="">指定なし</button>
-</div>
-<div class="chips" style="margin-top:10px" role="group" aria-label="文字数調整の方針">
-<button class="chip" type="button" data-length-mode="fit" aria-pressed="true">文字数を優先</button>
-<button class="chip" type="button" data-length-mode="all" aria-pressed="false">選択した内容を優先</button>
-</div>
-<div class="count" style="margin-top:6px">文字数を優先する場合も、具体的な姿と最低1件の選択文例は残します。</div>
-</fieldset>
-
-<div class="out">
-<div class="count" style="margin-bottom:6px">所見文の下書き（直接編集できます。項目を変更すると再生成されます。）</div>
-<div id="result" contenteditable="true" role="textbox" aria-label="所見文の下書き（直接編集できます）"></div>
-<div class="row">
-<span class="count" id="count" aria-live="polite">0文字</span>
-<div class="act">
-<button class="btn ghost" id="clear" type="button">選択をリセット</button>
-<button class="btn ghost" id="para" type="button">言い換え</button>
-<button class="btn" id="copy" type="button">コピー</button>
-</div>
-</div>
-<div id="quality-note" class="count" aria-live="polite" hidden></div>
-</div>
-<div class="out" id="dupcheck" style="margin-top:12px">
-<div style="font-weight:700">所見文の重複チェック</div>
-<div class="count" style="margin:6px 0">同じ文や接続表現、語句が似ている文を確認します。意味や事実の正しさを判定する機能ではありません。</div>
-<button class="btn ghost" id="checkdup" type="button">重複をチェック</button>
-<div id="dupresult" style="margin-top:10px" aria-live="polite"></div>
-</div>
-<details class="out" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">下書きを保存・呼び出す（この端末の中だけに保存）</summary>
-<div class="count" style="margin:8px 0">保存した内容は、この端末の中だけに残り、外部には送信されません。</div>
-<input class="fld" id="dlabel" type="text" placeholder="メモ（任意）※児童の氏名は入れないでください">
-<div class="act" style="margin:8px 0"><button class="btn" id="dsave" type="button">端末に保存</button><span class="count" id="dmsg" style="align-self:center"></span></div>
-<div id="dlist"></div></details>
-<p class="note">「言い換え」を押すと、書き出しや文末の言い回しが変わります（選択変更や言い換えをすると、直接編集した文章は上書きされます）。下書きは直接編集できます。自動保存・外部送信は行いません。「端末に保存」を押した下書きはこのブラウザに残ります。最後に、必ずご自身の言葉で見直してください。</p>
-
+<section id="work-screen" class="screen" hidden>
+ <div class="screen-head"><button type="button" class="back" id="work-back">戻る</button><h2>所見を作る</h2></div>
+ <div class="surface selector">
+  <div class="field"><label for="grade-select">学年</label><select id="grade-select" class="fld"><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option><option value="4">4年</option><option value="5" selected>5年</option><option value="6">6年</option></select></div>
+  <div class="tabs" role="group" aria-label="所見の内容"><button class="tab" id="tab-learning" type="button" aria-pressed="true">学習面</button><button class="tab" id="tab-life" type="button" aria-pressed="false">生活面・行事</button></div>
+  <div class="field"><label for="category-select">内容を選ぶ</label><select id="category-select" class="fld"></select></div>
+  <div class="field" id="primary-field"><label id="primary-label" for="primary-select">分類を選ぶ</label><select id="primary-select" class="fld"></select></div>
+  <div class="field" id="secondary-field" hidden><label id="secondary-label" for="secondary-select">内容を選ぶ</label><select id="secondary-select" class="fld"></select></div>
+ </div>
+ <div id="groups">
+  <div class="section-head"><h3>文例を選ぶ</h3><span id="catalog-status" class="count" aria-live="polite"></span></div>
+  <div id="example-list" class="examples"></div><div id="catalog-pages" class="paging" hidden></div>
+ </div>
+ <details id="selected-details" class="surface"><summary id="selected-summary">選んだ文例（0件）</summary><div id="selected-list"></div></details>
+ <details class="surface" id="episode-options">
+  <summary>具体的な児童の姿を加える（任意）</summary>
+  <textarea id="episode" class="fld" rows="3" aria-describedby="episode-help" placeholder="例：友達の考えと自分の考えを比べ、ノートに違いを整理していました。"></textarea>
+  <p id="episode-help" class="count">児童を特定できる情報は入力しません。文字数調整でもこの記述は残ります。</p>
+  <div id="epnote" class="count" aria-live="polite"></div>
+ </details>
+ <details class="surface" id="settings">
+  <summary>文章の設定・追加項目（任意）</summary>
+  <div class="field"><label for="unit">単元名・キーワード</label><input class="fld" id="unit" type="text" placeholder="単元名"><input class="fld" id="kw" type="text" placeholder="キーワード（、で区切る）"><div class="count" id="context-note">教科共通の文例を1教科分選ぶと、その学習の書き出しに反映します。</div></div>
+  <div class="field"><label for="good-select">児童の良さ</label><select id="good-select" class="fld"></select></div>
+  <div class="field"><label for="close-select">結びの一文</label><select id="close-select" class="fld"></select></div>
+  <div class="field"><label for="tone-select">文体</label><select id="tone-select" class="fld"><option value="a">です・ます調</option><option value="b">だ・である調</option></select></div>
+  <div class="field"><label for="target">文字数の目安（指定なしも可）</label><input class="fld" id="target" type="number" min="40" max="600" step="10" inputmode="numeric" placeholder="例：200" list="target-options"><datalist id="target-options"><option value="100"><option value="150"><option value="200"><option value="300"></datalist></div>
+  <div class="field"><label for="length-select">文字数調整の方針</label><select id="length-select" class="fld"><option value="fit">文字数を優先</option><option value="all">選択した内容を優先</option></select><p class="count">文字数を優先しても、具体的な姿と最低1件の選択文例は残します。</p></div>
+ </details>
+ <section id="finish-section" class="surface finish">
+  <div class="section-head"><h3>所見文を仕上げる</h3><span class="count" id="count" aria-live="polite">0文字</span></div>
+  <p class="count">直接編集できます。文例選択や文章の設定を変えると再生成されます。</p>
+  <div id="result" contenteditable="true" role="textbox" aria-label="所見文の下書き（直接編集できます）"></div>
+  <div id="quality-note" class="count" aria-live="polite" hidden></div>
+  <button class="btn primary" id="copy" type="button">所見文をコピー</button><div id="copy-status" class="count" aria-live="polite"></div>
+ </section>
+ <details class="surface" id="extra-tools">
+  <summary>その他の機能・下書き保存</summary>
+  <div class="tool-row"><button class="btn ghost" id="para" type="button">文末を変える</button><button class="btn ghost" id="checkdup" type="button">重複チェック</button></div>
+  <p class="count">文末を変える操作は、対応する表現がある場合のみ有効です。重複チェックは事実や意味の正しさまで判定しません。</p>
+  <div id="tool-status" class="count" aria-live="polite"></div><div id="dupresult" aria-live="polite"></div>
+  <h4>端末に下書きを保存</h4><p class="count">このブラウザ内にのみ保存されます。</p>
+  <input class="fld" id="dlabel" type="text" placeholder="メモ（児童の氏名は入れない）"><div class="tool-row"><button class="btn ghost" id="dsave" type="button">端末に保存</button><span class="count" id="dmsg"></span></div>
+  <div id="dlist"></div>
+  <button class="btn danger" id="clear" type="button">入力と選択をリセット</button>
+ </details>
+ <p class="note">所見文は必ずご自身で読み返し、実際に観察した児童の姿と照合してください。</p>
 </section>
 </main>
-<div id="live-dock" aria-live="polite"><span id="live-count">0文字</span><span id="live-dock-text">項目を選ぶと所見文がここに表示されます。</span><button type="button" id="live-open">全文</button></div>
-<div id="live-panel" aria-hidden="true"><div class="live-panel-head"><strong>現在の所見文</strong><button type="button" id="live-close" aria-label="閉じる">閉じる</button></div><div id="live-text">項目を選ぶと、ここに文章が表示されます。</div><div class="count" id="live-hint">選択内容に合わせて自動更新されます。</div></div>
+<div id="live-dock" hidden><span id="live-count">0文字</span><span id="live-dock-text">文例を選ぶと下書きが表示されます。</span><button type="button" id="live-open">仕上げへ</button></div>
+
 <script>
 function S(l,pre,ea,eb){return {l:l,a:pre+ea,b:pre+eb}}
 var DATA=[
@@ -899,137 +692,121 @@ var CLOSE=[
 {l:"自信につなげてほしい",a:"これからも自信をもって、いろいろなことに挑戦していってほしいと思います。",b:"これからも自信をもって、いろいろなことに挑戦してほしい。"},
 {l:"広げてほしい",a:"今後は、その学びを様々な場面にも広げていけるよう、引き続き支援していきます。",b:"今後は、その学びを様々な場面に広げていけるよう支援していく。"}
 ];
-var sel={},closeSel=null,goodSel=null,tone="a",eventRandom={},eventControls={};
+// One catalog, shared by learning and life. Original DATA indices remain the draft keys.
+var sel={},closeSel=null,goodSel=null,tone="a",eventRandom={};
 var gEl=document.getElementById("groups"),res=document.getElementById("result"),cnt=document.getElementById("count");
-
-function chip(label,on){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=on;return b}
-var SUBJ=[],SMAP={},UNITF=[],GRADE=1,TBS={"国語":"東京書籍","理科":"東京書籍","社会科":"東京書籍","生活科":"東京書籍","音楽":"教育芸術社","道徳":"東京書籍","算数":"東京書籍","書写":"東京書籍","外国語":"東京書籍"},TBL={"国語":["東京書籍","光村図書"],"理科":["東京書籍","大日本図書"],"社会科":["東京書籍","教育出版"],"生活科":["東京書籍","光村図書"],"音楽":["教育芸術社"],"道徳":["東京書籍","学研"],"算数":["東京書籍"],"書写":["東京書籍"],"外国語":["東京書籍"]};
-DATA.forEach(function(grp,gi){var nm=grp.g.split(/[：（]/)[0];if(!SMAP[nm]){SMAP[nm]={name:nm,gens:[],units:[]};SUBJ.push(SMAP[nm])}(grp.gr?SMAP[nm].units:SMAP[nm].gens).push(gi)});
-var subjectOrder=["国語","書写","社会科","算数","理科","生活科","音楽","図工","家庭科","体育","外国語","道徳","総合的な学習","総合的な学習・特別活動","学習面","生活面","行事・特別活動"];
-SUBJ.sort(function(a,b){var ai=subjectOrder.indexOf(a.name),bi=subjectOrder.indexOf(b.name);if(ai<0)ai=999;if(bi<0)bi=999;return ai-bi});
-function addItemChip(gi,ii,w,label){var it=DATA[gi].items[ii],k=gi+"-"+ii;var b=chip(label||it.l,function(){sel[k]=!sel[k];b.setAttribute("aria-pressed",String(!!sel[k]));var fold=b.closest(".compact-options");if(fold&&!DATA[gi].original)fold.open=false;build()});b.setAttribute("data-k",k);b.setAttribute("aria-pressed",String(!!sel[k]));w.appendChild(b)}
-function itemChips(gi,w){DATA[gi].items.forEach(function(it,ii){addItemChip(gi,ii,w,it.l)})}
-SUBJ.forEach(function(sj){
- var f=document.createElement("fieldset"),lg=document.createElement("legend"),host=f,h1=null,h2=null;
- f.setAttribute("data-category",sj.name);
- var first=DATA[sj.gens.length?sj.gens[0]:sj.units[0]];
- lg.textContent=sj.name;
- f.appendChild(lg);
- if(first.d&&!(sj.units.length===0&&sj.gens.every(function(i){return DATA[i].original}))){var dt=document.createElement("details"),sm=document.createElement("summary");dt.className="subject-options";sm.textContent="文例を表示する";dt.appendChild(sm);f.appendChild(dt);host=dt}
- if(sj.units.length){
-  var nt=null;
-  if(TBL[sj.name]){var th=document.createElement("div");th.className="sub";th.textContent="教科書";host.appendChild(th);
-   var tw=document.createElement("div");tw.className="chips";
-   TBL[sj.name].forEach(function(nm){var tbn=chip(nm,function(){TBS[sj.name]=nm;Array.prototype.forEach.call(tw.children,function(x){x.setAttribute("aria-pressed",String(x.textContent===nm))});showGrade();build()});
-    tbn.setAttribute("data-tbsj",sj.name+"|"+nm);if(nm===TBS[sj.name])tbn.setAttribute("aria-pressed","true");tw.appendChild(tbn)});
-   host.appendChild(tw);
-   nt=document.createElement("div");nt.className="count";nt.style.display="none";
-   nt.textContent="この教科書の単元別文例は、この学年にはまだありません。観点（下のボタン）は使えます。";host.appendChild(nt)}
-  h1=document.createElement("div");h1.className="sub";h1.textContent="① 単元";host.appendChild(h1);
-  sj.units.forEach(function(gi){var g=DATA[gi],box=document.createElement("div"),w=document.createElement("div");
-   box.setAttribute("data-gr",g.gr);box.setAttribute("data-gi",gi);if(g.tb)box.setAttribute("data-tb",g.tb);box.setAttribute("data-sj",sj.name);w.className="chips";itemChips(gi,w);
-   var same=sj.units.filter(function(x){return DATA[x].gr===g.gr&&DATA[x].tb===g.tb}).length,sb=(g.g.split("：")[1]||"").replace(/（.*$/,"");
-   if(sb&&same>1){var l=document.createElement("div");l.className="sub2";l.textContent=sb;box.appendChild(l)}
-   box.appendChild(w);host.appendChild(box)});
-  if(sj.gens.length){h2=document.createElement("div");h2.className="sub";h2.textContent="② 観点（単元の文例と組み合わせられます）";host.appendChild(h2)}
-  UNITF.push({f:f,h1:h1,h2:h2,nt:nt,only:!sj.gens.length})
+var SUBJ=[],SMAP={},GRADE=5,TBS={"国語":"東京書籍","理科":"東京書籍","社会科":"東京書籍","生活科":"東京書籍","音楽":"教育芸術社","道徳":"東京書籍","算数":"東京書籍","書写":"東京書籍","外国語":"東京書籍"};
+DATA.forEach(function(g,gi){var n=g.g.split(/[：（]/)[0];if(!SMAP[n]){SMAP[n]={name:n,units:[],gens:[]};SUBJ.push(SMAP[n])}(g.gr?SMAP[n].units:SMAP[n].gens).push(gi)});
+var subjectOrder=["国語","書写","社会科","算数","理科","生活科","音楽","図工","家庭科","体育","外国語","道徳","総合的な学習","学習面","生活面","行事・特別活動"];
+SUBJ.sort(function(a,b){return subjectOrder.indexOf(a.name)-subjectOrder.indexOf(b.name)});
+function E(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+function button(label,fn,cls){var b=E("button",cls||"btn",label);b.type="button";b.onclick=fn;return b}
+function chip(label,fn){var b=button(label,fn,"chip");b.setAttribute("aria-pressed","false");return b}
+function gradeAllowed(g,n){return g.gr?Number(g.gr)===n:!g.grades||g.grades.indexOf(n)>=0}
+function gradeLabel(g){return g.gr?g.gr+"年":g.grades?g.grades.join("・")+"年向け":"学年共通"}
+function isLife(n){return n==="生活面"||n==="行事・特別活動"}
+function categoryLabel(n){return n==="学習面"?"学び方・学習態度":n==="生活面"?"日常生活":n==="行事・特別活動"?"学校行事・特別活動":n}
+var EVENT_RE=/^(学習発表会|運動会|音楽会・学芸会|展覧会・作品展|遠足・校外学習|宿泊行事|委員会・クラブ活動|係活動・代表委員会)・(.+?)[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]$/;
+var EVENT_LEGACY={"運動会":"運動会","校外学習":"遠足・校外学習","委員会・代表委員":"委員会・クラブ活動"};
+var GENERAL_LEGACY={"粘り強さ":"粘り強さ・試行錯誤","話し合い":"対話・協働","友達との関わり":"友達との関わり","係・当番活動":"係・当番","掃除・気配り":"清掃・環境","リーダーシップ":"責任・自主性"};
+var CATALOG=Object.create(null);
+function addCatalog(name,primary,secondary,gi,ii){
+ var cats=CATALOG[name]||(CATALOG[name]=[]);
+ var p=cats.find(function(x){return x.label===primary});if(!p){p={label:primary,sections:[]};cats.push(p)}
+ var s=p.sections.find(function(x){return x.label===secondary});if(!s){s={label:secondary,refs:[]};p.sections.push(s)}
+ s.refs.push({gi:gi,ii:ii,key:gi+"-"+ii});
+}
+DATA.forEach(function(g,gi){var n=g.g.split(/[：（]/)[0];g.items.forEach(function(it,ii){
+ var p,s="";
+ if(n==="行事・特別活動"){
+  var ev=it.l.match(EVENT_RE);
+  p=ev?ev[1]:(EVENT_LEGACY[it.l]||g.section||"その他の行事");
+  s=ev?ev[2]:(EVENT_LEGACY[it.l]?"全体の姿":"");
+ }else if(g.gr){
+  p=(g.tb?g.tb+"・":"")+g.g.split("：").slice(1).join("：").replace(/（.*$/,"")+(g.g.indexOf("教材別")>=0?" 教材別":" 単元別");
+  s=it.l;
+ }else{
+  p=g.section||((n==="学習面"||n==="生活面")?(GENERAL_LEGACY[it.l]||"共通の姿"):"共通の観点");
  }
- sj.gens.forEach(function(gi){
-  var items=DATA[gi].items;
-  var section=document.createElement("details"),sectionSummary=document.createElement("summary");
-  section.className="compact-options";
-  var grp=DATA[gi];
-  sectionSummary.textContent=grp.section?grp.section+"（"+grp.items.length+"件）":"文例を表示する";
-  if(grp.grades){section.setAttribute("data-grade-group",gi);sectionSummary.textContent+="・"+gradeLabel(grp)}
-  section.appendChild(sectionSummary);
-  if(sj.name==="行事・特別活動"&&items.some(function(it){return /^.+・.+[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]$/.test(it.l)})){
-   var base=document.createElement("div");base.className="chips";
-   var events={},eventOrder=[];
-   for(var ei=0;ei<items.length;ei++){
-    var mm=items[ei].l.match(/^(学習発表会|運動会|音楽会・学芸会|展覧会・作品展|遠足・校外学習|宿泊行事|委員会・クラブ活動|係活動・代表委員会)・(.+?)[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]$/);
-    if(mm){if(!events[mm[1]]){events[mm[1]]={};eventOrder.push(mm[1])}if(!events[mm[1]][mm[2]])events[mm[1]][mm[2]]=[];events[mm[1]][mm[2]].push(ei)}
-    else addItemChip(gi,ei,base,items[ei].l);
-   }
-   section.appendChild(base);
-   eventOrder.forEach(function(eventName){
-    var panel=document.createElement("div");panel.className="event-panel";panel.style.display="none";
-    var parent=chip(eventName,function(){var opening=panel.style.display==="none";panel.style.display=opening?"":"none";parent.setAttribute("aria-expanded",String(opening));});
-    parent.classList.add("event-parent");parent.setAttribute("aria-expanded","false");base.appendChild(parent);
-    Object.keys(events[eventName]).forEach(function(cat){
-     var dt=document.createElement("details"),sm=document.createElement("summary"),cw=document.createElement("div"),rw=document.createElement("div");
-     var rkey=gi+"-"+eventName+"-"+cat,choices=events[eventName][cat];
-     dt.className="event-group";sm.textContent=cat;cw.className="chips";rw.className="event-random-actions";
-     if(typeof eventRandom[rkey]!=="number")eventRandom[rkey]=choices[Math.floor(Math.random()*choices.length)];
-     var current=eventRandom[rkey];addItemChip(gi,current,cw,items[current].a);
-      eventControls[rkey]={gi:gi,choices:choices,show:function(index){eventRandom[rkey]=index;cw.textContent="";addItemChip(gi,index,cw,items[index].a)}};
-     var again=chip("別の文例を見る",function(){
-      var old=eventRandom[rkey],oldKey=gi+"-"+old,wasSelected=!!sel[oldKey];
-      var pool=choices.filter(function(idx){return idx!==old});if(!pool.length)return;
-      var next=pool[Math.floor(Math.random()*pool.length)],newKey=gi+"-"+next;
-      if(wasSelected){sel[oldKey]=false;sel[newKey]=true}
-      eventControls[rkey].show(next);
-      if(wasSelected){cw.firstChild.setAttribute("aria-pressed","true");build()}
-     });
-     again.classList.add("event-reroll");rw.appendChild(again);dt.appendChild(sm);dt.appendChild(cw);dt.appendChild(rw);panel.appendChild(dt);
-    });
-    section.appendChild(panel);
-   });
-  }else{var w=document.createElement("div");w.className="chips";itemChips(gi,w);section.appendChild(w)}
-  host.appendChild(section);
- });
- gEl.appendChild(f)});
-(function(){
- var f=document.createElement("details"),lg=document.createElement("summary"),w=document.createElement("div");
- f.className="compact-options";lg.textContent="結びの一文を選ぶ";w.className="chips";
- CLOSE.forEach(function(c,i){var b=chip(c.l,function(){closeSel=(closeSel===i)?null:i;
-  Array.prototype.forEach.call(w.children,function(x,j){x.setAttribute("aria-pressed",String(closeSel===j))});build()});b.setAttribute("data-close",i);w.appendChild(b)});
- f.appendChild(lg);f.appendChild(w);gEl.appendChild(f)})();
-(function(){
- var w=document.getElementById("tone");
- [["です・ます調","a"],["だ・である調","b"]].forEach(function(t){
-  var b=chip(t[0],function(){tone=t[1];Array.prototype.forEach.call(w.children,function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");build()});
-  b.setAttribute("data-tone",t[1]);if(t[1]==="a")b.setAttribute("aria-pressed","true");w.appendChild(b)})})();
+ addCatalog(n,p,s,gi,ii);
+})});
+var EVENT_ORDER=["運動会","学習発表会","音楽会・学芸会","展覧会・作品展","遠足・校外学習","宿泊行事","委員会・クラブ活動","係活動・代表委員会"];
+CATALOG["行事・特別活動"].sort(function(a,b){var x=EVENT_ORDER.indexOf(a.label),y=EVENT_ORDER.indexOf(b.label);return (x<0?99:x)-(y<0?99:y)});
+function filteredCatalog(name,grade){
+ return (CATALOG[name]||[]).map(function(p){return {label:p.label,sections:p.sections.map(function(s){return {label:s.label,refs:s.refs.filter(function(r){return gradeAllowed(DATA[r.gi],grade)})}}).filter(function(s){return s.refs.length})}}).filter(function(p){return p.sections.length});
+}
+function refText(r){var it=DATA[r.gi].items[r.ii];return (tone==="a"?it.a:it.b)||it.a||it.b||""}
+function refLabel(r){var g=DATA[r.gi],it=g.items[r.ii],m=it.l.match(EVENT_RE);return m?m[2]:EVENT_LEGACY[it.l]?"全体の姿":it.l}
+function lookupKey(k){var z=String(k).split("-").map(Number);return DATA[z[0]]&&DATA[z[0]].items[z[1]]?{gi:z[0],ii:z[1],key:k}:null}
+function selectedRefs(){return Object.keys(sel).filter(function(k){return sel[k]}).map(lookupKey).filter(Boolean)}
+function fillOptions(el,items,value){el.textContent="";items.forEach(function(item){var o=E("option","",item.label);o.value=item.value;el.appendChild(o)});el.value=items.some(function(x){return x.value===value})?value:(items[0]?items[0].value:"")}
+var activeMode="learning",activeCategory="学習面",chosenPrimary="",chosenSecondary="",catalogPage=0,visibleScreen="home-screen",workOrigin="home-screen",catalogReady=false;
+var PAGE_SIZE=5,modeMemory={};
+function showGrade(n,confirmChange){
+ n=Number(n)||GRADE;
+ var lost=selectedRefs().filter(function(r){return !gradeAllowed(DATA[r.gi],n)});
+ if(confirmChange&&lost.length&&!window.confirm("学年を変えると対象外の文例"+lost.length+"件の選択が解除されます。変更しますか？")){document.getElementById("grade-select").value=String(GRADE);return false}
+ lost.forEach(function(r){delete sel[r.key]});GRADE=n;document.getElementById("grade-select").value=String(n);
+ if(catalogReady){renderCatalog(true);renderSelected()}
+ return true;
+}
+function toggleRef(r){sel[r.key]=!sel[r.key];if(!sel[r.key])delete sel[r.key];build()}
+function renderSelected(){
+ var refs=selectedRefs(),box=document.getElementById("selected-list");box.textContent="";
+ document.getElementById("selected-summary").textContent="選んだ文例（"+refs.length+"件）";
+ if(!refs.length)box.appendChild(E("p","count","まだ文例を選んでいません。"));
+ refs.forEach(function(r){var row=E("div","selected-row"),g=DATA[r.gi],t=E("div","selected-body",refText(r));row.appendChild(t);var b=button("取り消す",function(){delete sel[r.key];build()},"mini-btn");b.setAttribute("aria-label",g.g+" "+refLabel(r)+" を取り消す");row.appendChild(b);box.appendChild(row)});
+}
+function renderPaging(host,total,page,onPage){
+ host.textContent="";host.hidden=total<=PAGE_SIZE;if(total<=PAGE_SIZE)return;
+ var pages=Math.ceil(total/PAGE_SIZE),prev=button("前へ",function(){onPage(page-1)},"mini-btn"),next=button("次へ",function(){onPage(page+1)},"mini-btn");
+ prev.disabled=page===0;next.disabled=page>=pages-1;host.appendChild(prev);host.appendChild(E("span","count",(page+1)+" / "+pages+" ページ"));host.appendChild(next);
+}
+function renderRefCard(r,host,showLabel){
+ var it=DATA[r.gi].items[r.ii],b=button("",function(){toggleRef(r)},"example-card");b.setAttribute("data-k",r.key);b.setAttribute("aria-pressed",String(!!sel[r.key]));
+ var top=E("div","example-top");if(showLabel)top.appendChild(E("strong","example-label",refLabel(r)));
+ top.appendChild(E("span","example-action",sel[r.key]?"✓ 選択済み":"＋ 追加する"));b.appendChild(top);
+ b.appendChild(E("div","example-text",refText(r)));host.appendChild(b);
+}
+function categoryNames(){
+ return (activeMode==="life"?["生活面","行事・特別活動"]:["学習面"].concat(subjectOrder.filter(function(n){return n!=="学習面"&&!isLife(n)}))).filter(function(n){return filteredCatalog(n,GRADE).length});
+}
+function renderCatalog(reset){
+ if(!catalogReady)return;
+ var names=categoryNames(),cat=document.getElementById("category-select");
+ fillOptions(cat,names.map(function(n){return {label:categoryLabel(n),value:n}}),activeCategory);activeCategory=cat.value;
+ var groups=filteredCatalog(activeCategory,GRADE),pEl=document.getElementById("primary-select");
+ fillOptions(pEl,groups.map(function(p){return {label:p.label,value:p.label}}),chosenPrimary);chosenPrimary=pEl.value;
+ var p=groups.find(function(x){return x.label===chosenPrimary}),ss=p?p.sections:[],sEl=document.getElementById("secondary-select");
+ var subOptions=ss.map(function(s){return {label:s.label||"文例",value:s.label}});
+ fillOptions(sEl,subOptions,chosenSecondary);chosenSecondary=sEl.value;
+ document.getElementById("primary-field").hidden=groups.length<=1;
+ document.getElementById("secondary-field").hidden=ss.length<=1;
+ document.getElementById("primary-label").textContent=activeCategory==="行事・特別活動"?"行事・活動を選ぶ":"分類を選ぶ";
+ document.getElementById("secondary-label").textContent=activeCategory==="行事・特別活動"?"児童の姿を選ぶ":p&&p.label.indexOf("別")>=0?"単元・教材を選ぶ":"内容を選ぶ";
+ var refs=ss.find(function(s){return s.label===chosenSecondary});refs=refs?refs.refs:[];
+ if(reset)catalogPage=0;catalogPage=Math.max(0,Math.min(catalogPage,Math.max(0,Math.ceil(refs.length/PAGE_SIZE)-1)));
+ var host=document.getElementById("example-list");host.textContent="";
+ var start=catalogPage*PAGE_SIZE;
+ document.getElementById("catalog-status").textContent=refs.length?refs.length+"件の文例"+(refs.length>PAGE_SIZE?"（"+(start+1)+"〜"+Math.min(start+PAGE_SIZE,refs.length)+"件目）":""):"該当する文例がありません。";
+ refs.slice(start,start+PAGE_SIZE).forEach(function(r){renderRefCard(r,host,!(activeCategory==="行事・特別活動"&&ss.length>1)&&!(p&&p.label.indexOf("別")>=0))});
+ renderPaging(document.getElementById("catalog-pages"),refs.length,catalogPage,function(page){catalogPage=page;renderCatalog(false)});
+ document.getElementById("tab-learning").setAttribute("aria-pressed",String(activeMode==="learning"));document.getElementById("tab-life").setAttribute("aria-pressed",String(activeMode==="life"));
+}
+function switchMode(m){if(m===activeMode)return;modeMemory[activeMode]={category:activeCategory,primary:chosenPrimary,secondary:chosenSecondary,page:catalogPage};activeMode=m;var saved=modeMemory[m];activeCategory=saved?saved.category:m==="life"?"生活面":"学習面";chosenPrimary=saved?saved.primary:"";chosenSecondary=saved?saved.secondary:"";catalogPage=saved?saved.page:0;renderCatalog(false)}
+function openRefInCatalog(r){
+ var g=DATA[r.gi],n=g.g.split(/[：（]/)[0];activeMode=isLife(n)?"life":"learning";activeCategory=n;
+ var ps=filteredCatalog(n,GRADE);for(var p of ps){for(var s of p.sections){var i=s.refs.findIndex(function(x){return x.key===r.key});if(i>=0){chosenPrimary=p.label;chosenSecondary=s.label;catalogPage=Math.floor(i/PAGE_SIZE);renderCatalog(false);return}}}
+ renderCatalog(true);
+}
 
 var GOOD=[{n:"全体を見通す力",act:"全体を見通して声をかけてくれた",ea:"学級全体の学びにつながりました",eb:"学級全体の学びにつながった",life:"活動の流れを考えて周りに声をかける"},{n:"思いやり",act:"友達の困りごとに気づいて、そっと声をかけてくれた",ea:"安心して学べる雰囲気が学級に広がりました",eb:"安心して学べる雰囲気が学級に広がった",life:"困っている友達に気づいて手を差し伸べる"},{n:"粘り強さ",act:"分からないところにも最後まで粘り強く取り組んでくれた",ea:"その姿が周りの友達の刺激になりました",eb:"その姿が周りの友達の刺激になった",life:"決めたことを最後までやり抜く"},{n:"責任感",act:"自分の役割をしっかり果たしてくれた",ea:"グループの活動がスムーズに進みました",eb:"グループの活動がスムーズに進んだ",life:"係や当番の仕事を進んで果たす"},{n:"好奇心・探究心",act:"疑問を見つけて、進んで調べてくれた",ea:"新しい気づきが学級に広がりました",eb:"新しい気づきが学級に広がった",life:"身の回りのことに興味をもって調べる"},{n:"協調性",act:"友達の意見を取り入れながら、考えをまとめてくれた",ea:"グループの話し合いが深まりました",eb:"グループの話し合いが深まった",life:"仲間と力を合わせて取り組む"},{n:"発想力・工夫",act:"ユニークな視点で考えを出してくれた",ea:"学びの幅が広がりました",eb:"学びの幅が広がった",life:"工夫して楽しい場をつくる"},{n:"誠実さ・丁寧さ",act:"ノートや課題に丁寧に取り組んでくれた",ea:"その姿が学級のお手本になりました",eb:"その姿が学級のお手本になった",life:"物事に誠実に向き合う"},{n:"前向きさ・明るさ",act:"明るく前向きに発言してくれた",ea:"学級全体が活気づきました",eb:"学級全体が活気づいた",life:"いつも笑顔で周りを明るくする"},{n:"リーダーシップ",act:"話し合いを進めて、みんなの意見を引き出してくれた",ea:"学級全体で考えを深めることができました",eb:"学級全体で考えを深めることができた",life:"みんなをまとめて引っ張る"}];
-(function(){var w=document.getElementById("good");GOOD.forEach(function(g,i){var b=chip(g.n,function(){goodSel=(goodSel===i)?null:i;Array.prototype.forEach.call(w.children,function(x,j){x.setAttribute("aria-pressed",String(goodSel===j))});document.getElementById("good-options").open=false;build()});b.setAttribute("data-good",i);w.appendChild(b)})})();
-function gradeAllowed(g,n){
- return g.gr?Number(g.gr)===n:!g.grades||g.grades.indexOf(n)>=0;
-}
-function gradeLabel(g){
- return g.gr?g.gr+"年":g.grades?g.grades.join("・")+"年向け":"学年共通";
-}
-function categoryAvailable(name){
- var sj=SMAP[name];if(!sj)return true;
- return sj.gens.some(function(i){return gradeAllowed(DATA[i],GRADE)})||sj.units.some(function(i){var g=DATA[i];return gradeAllowed(g,GRADE)&&(!g.tb||TBS[name]===g.tb)});
-}
-function showGrade(n){
- if(n)GRADE=n;
- Array.prototype.forEach.call(document.querySelectorAll("#grade [data-grade]"),function(b){b.setAttribute("aria-pressed",String(+b.getAttribute("data-grade")===GRADE))});
- Array.prototype.forEach.call(document.querySelectorAll("[data-gr]"),function(f){
-  var tbv=f.getAttribute("data-tb"),sjn=f.getAttribute("data-sj"),on=(+f.getAttribute("data-gr")===GRADE&&(!tbv||tbv===TBS[sjn]));f.style.display=on?"":"none";
-  if(!on){var gi=f.getAttribute("data-gi");DATA[gi].items.forEach(function(_,ii){sel[gi+"-"+ii]=false});
-   Array.prototype.forEach.call(f.querySelectorAll(".chip"),function(b){b.setAttribute("aria-pressed","false")})}});
- document.querySelectorAll("[data-grade-group]").forEach(function(section){
-  var gi=+section.getAttribute("data-grade-group"),on=gradeAllowed(DATA[gi],GRADE);
-  section.style.display=on?"":"none";
-  if(!on){DATA[gi].items.forEach(function(_,ii){sel[gi+"-"+ii]=false});section.querySelectorAll("[data-k]").forEach(function(b){b.setAttribute("aria-pressed","false")})}
- });
- UNITF.forEach(function(u){var any=Array.prototype.some.call(u.f.querySelectorAll("[data-gr]"),function(e){return e.style.display!=="none"});
-  u.h1.style.display=any?"":"none";if(u.nt)u.nt.style.display=(!any)?"":"none";if(u.h2)u.h2.style.display=any?"":"none";if(u.only)u.f.style.display=any?"":"none"});
- if(typeof activeMode==="string")applyModeFilter(activeMode);
-}
-(function(){var w=document.getElementById("grade");
- for(var n=1;n<=6;n++)(function(n){var b=chip(n+"年",function(){
-  Array.prototype.forEach.call(w.children,function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");showGrade(n);build()});
-  b.setAttribute("data-grade",n);if(n===1)b.setAttribute("aria-pressed","true");w.appendChild(b)})(n)})();
 // Draft composition is deterministic and local. User observations are never truncated.
 var info="",vseed=0,lengthMode="fit";
 function charCount(t){return Array.from(t||"").length}
 function setLengthMode(mode){
  lengthMode=mode==="all"?"all":"fit";
- document.querySelectorAll("[data-length-mode]").forEach(function(b){
-  b.setAttribute("aria-pressed",String(b.getAttribute("data-length-mode")===lengthMode));
- });
+ document.getElementById("length-select").value=lengthMode;
 }
 function showQuality(messages){
  var el=document.getElementById("quality-note");el.textContent=messages.join("\n");el.hidden=!messages.length;
@@ -1183,7 +960,7 @@ function build(){
    omitted.push(rows[index].label);rows.splice(index,1);
   }
  }
- res.textContent=render();
+ res.textContent=render();if(typeof manualEdited!=="undefined")manualEdited=false;
  document.getElementById("dupresult").textContent="";
  if(duplicates.length)notes.push("完全に同じ文をまとめました："+duplicates.join("、"));
  if(omitted.length)notes.push("文字数のため省いた選択項目："+omitted.join("、")+"。「選択した内容を優先」で戻せます。");
@@ -1196,29 +973,10 @@ function upd(){
  var t=res.textContent,n=charCount(t),tg=parseInt(document.getElementById("target").value,10),status=info||"";
  if(tg>0){status=" ／ 目安"+tg+"字"+status;if(n>tg)status+="（"+(n-tg)+"字超過・要確認）";else if(!info&&n>0&&n<tg*0.7)status+="（まだ項目を足せます）";}
  cnt.textContent=n+"文字"+status;
- document.getElementById("live-text").textContent=t||"項目を選ぶと、ここに文章が表示されます。";
  document.getElementById("live-dock-text").textContent=t||"項目を選ぶと所見文がここに表示されます。";
  document.getElementById("live-count").textContent=n+"文字";
+ refreshSelections();
 }
-document.getElementById("unit").addEventListener("input",build);
-document.getElementById("kw").addEventListener("input",build);
-document.getElementById("target").addEventListener("input",build);
-Array.prototype.forEach.call(document.querySelectorAll("[data-t]"),function(b){b.onclick=function(){document.getElementById("target").value=this.getAttribute("data-t");build()}});
-res.addEventListener("input",function(){info="";showQuality([]);document.getElementById("dupresult").textContent="";upd()});
-document.getElementById("live-open").onclick=function(){var p=document.getElementById("live-panel");p.classList.add("show");p.setAttribute("aria-hidden","false")};
-document.getElementById("live-close").onclick=function(){var p=document.getElementById("live-panel");p.classList.remove("show");p.setAttribute("aria-hidden","true")};
-document.getElementById("episode").addEventListener("input",build);
-Array.prototype.forEach.call(document.querySelectorAll("[data-length-mode]"),function(b){b.onclick=function(){setLengthMode(b.getAttribute("data-length-mode"));build()}});
-
-document.getElementById("para").onclick=function(){vseed++;build()};
-document.getElementById("clear").onclick=function(){
- sel={};closeSel=null;goodSel=null;vseed=0;setLengthMode("fit");Array.prototype.forEach.call(document.querySelectorAll("#good .chip"),function(b){b.setAttribute("aria-pressed","false")});document.getElementById("episode").value="";document.getElementById("unit").value="";document.getElementById("kw").value="";document.getElementById("target").value="";
- Array.prototype.forEach.call(document.querySelectorAll("#groups [data-k],#groups [data-close]"),function(b){b.setAttribute("aria-pressed","false")});build()};
-document.getElementById("copy").onclick=function(){
- var t=res.textContent,btn=this;
- function done(){btn.textContent="コピーしました";setTimeout(function(){btn.textContent="コピー"},1500)}
- try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}
- function fallback(){try{var r=document.createRange();r.selectNodeContents(res);var s=window.getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");done()}catch(e){}}};
 var DKEY="shoken_drafts_v1";
 function dload(){try{var a=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function dstore(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1231,7 +989,7 @@ function drender(){
   var t=document.createElement("div");t.style.fontSize=".85rem";t.textContent=(d.label||"（メモなし）")+"　"+d.time;
   var p=document.createElement("div");p.className="count";p.textContent=(d.text||"").slice(0,48)+((d.text||"").length>48?"…":"");
   var bo=document.createElement("button");bo.type="button";bo.className="btn ghost";bo.textContent="開く";bo.onclick=function(){dapply(d)};
-  var bd=document.createElement("button");bd.type="button";bd.className="btn ghost";bd.style.marginLeft="8px";bd.textContent="削除";bd.onclick=function(){var x=dload();x.splice(i,1);dstore(x);drender()};
+  var bd=document.createElement("button");bd.type="button";bd.className="btn ghost";bd.style.marginLeft="8px";bd.textContent="削除";bd.onclick=function(){var x=dload();x.splice(i,1);if(window.confirm("この下書きを削除しますか？")){dstore(x);drender()}};
   row.appendChild(t);row.appendChild(p);row.appendChild(bo);row.appendChild(bd);box.appendChild(row)})}
 function gv(id){return document.getElementById(id).value}
 function dsaveNow(){
@@ -1241,39 +999,15 @@ function dsaveNow(){
  document.getElementById("dmsg").textContent=dstore(a)?"保存しました。":"保存できませんでした。";
  drender()}
 function dapply(d){
- sel=d.sel||{};goodSel=(d.good===undefined?null:d.good);closeSel=(d.close===undefined?null:d.close);tone=d.tone||"a";GRADE=d.grade||GRADE;vseed=d.vseed||0;setLengthMode(d.lengthMode);
+ sel=d.sel||{};goodSel=d.good===undefined?null:d.good;closeSel=d.close===undefined?null:d.close;tone=d.tone==="b"?"b":"a";vseed=d.vseed||0;setLengthMode(d.lengthMode);
  Object.keys(d.tbs||{}).forEach(function(k){if(TBS.hasOwnProperty(k))TBS[k]=d.tbs[k]});
- document.getElementById("unit").value=d.unit||"";document.getElementById("kw").value=d.kw||"";document.getElementById("target").value=d.target||"";document.getElementById("episode").value=d.episode||"";
- showGrade();
- Object.keys(eventControls).forEach(function(k){var c=eventControls[k],saved=d.eventRandom&&d.eventRandom[k],chosen=c.choices.find(function(i){return !!sel[c.gi+"-"+i]});if(c.choices.indexOf(chosen)>=0)c.show(chosen);else if(c.choices.indexOf(saved)>=0)c.show(saved)});
- Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(b){
-  var k=b.getAttribute("data-k"),gr=b.getAttribute("data-grade"),tn=b.getAttribute("data-tone"),gd=b.getAttribute("data-good"),cl=b.getAttribute("data-close"),tb=b.getAttribute("data-tbsj"),on=null;
-  if(k!==null&&k!==undefined)on=!!sel[k];
-  else if(gr!==null&&gr!==undefined)on=(+gr===GRADE);
-  else if(tn!==null&&tn!==undefined)on=(tn===tone);
-  else if(gd!==null&&gd!==undefined)on=(+gd===goodSel);
-  else if(cl!==null&&cl!==undefined)on=(+cl===closeSel);
-  else if(tb!==null&&tb!==undefined){var q=tb.split("|");on=(TBS[q[0]]===q[1])}
-  if(on!==null)b.setAttribute("aria-pressed",String(on))});
- build();
- if(typeof d.text==="string"){res.textContent=d.text;info="";showQuality([]);upd()}}
+ ["unit","kw","target","episode"].forEach(function(id){document.getElementById(id).value=d[id]||""});
+ showGrade(d.grade||GRADE,false);syncSettings();renderCatalog(true);build();
+ if(typeof d.text==="string"){res.textContent=d.text;manualEdited=true;info="";showQuality([]);upd()}
+ document.getElementById("dmsg").textContent="下書きを開きました。";
+}
 document.getElementById("dsave").onclick=dsaveNow;
 drender();
-showGrade(5);
-build();
-
-
-// Keep selection panels compact: only one accordion per section stays open.
-document.querySelectorAll("#groups details, main > details").forEach(function(d){
- d.addEventListener("toggle",function(){
-  if(!d.open)return;
-  Array.prototype.forEach.call(d.parentElement.children,function(sib){
-   if(sib!==d&&sib.tagName==="DETAILS")sib.open=false;
-  });
- });
-});
-
-
 // Surface possible repetition without silently discarding similar observations.
 function cleanDup(t){
  return t.replace(/^(また|さらに|加えて|そのほか|特に|なかでも|そして)、/,"")
@@ -1323,86 +1057,95 @@ function duplicateCheck(){
 document.getElementById("checkdup").addEventListener("click",duplicateCheck);
 
 
-// Two-mode navigation and richer combined search.
-var activeMode="all",modeSearchResults=[],modeSearchPosition=0;
-function showScreen(id){["home-screen","pro-menu","search-screen","work-screen"].forEach(function(x){var screen=document.getElementById(x);screen.hidden=(x!==id);screen.setAttribute("aria-hidden",String(x!==id))});if(id!=="work-screen"){var panel=document.getElementById("live-panel");panel.classList.remove("show");panel.setAttribute("aria-hidden","true")}window.scrollTo(0,0)}
-function applyModeFilter(mode){activeMode=mode;document.querySelectorAll("#quick-guide-buttons button[data-mode-category]").forEach(function(b){var n=b.getAttribute("data-mode-category"),life=(n==="生活面"||n==="行事・特別活動"||n.indexOf("行事")>=0);b.style.display=(categoryAvailable(n)&&(mode==="all"||(mode==="life"?life:!life)))?"":"none"});document.getElementById("quick-guide").style.display=mode==="life"?"none":"";document.querySelectorAll("#groups [data-category]").forEach(function(el){var n=el.getAttribute("data-category"),life=(n==="生活面"||n==="行事・特別活動"||n.indexOf("行事")>=0);var available=categoryAvailable(n);el.style.display=(available&&(mode==="all"||(mode==="learning"&&!life)||(mode==="life"&&life)))?"":"none"});var life=mode==="life";document.getElementById("grade-field")&&(document.getElementById("grade-field").style.display=life?"none":"");document.getElementById("unit-field")&&(document.getElementById("unit-field").style.display=life?"none":"");document.getElementById("mode-caption").textContent=mode==="learning"?"プロモード ／ 学習面":mode==="life"?"プロモード ／ 生活面・行事":"文例検索から選んだ文章を編集できます";["progress-one","progress-two","progress-three"].forEach(function(id,i){document.getElementById(id).classList.toggle("on",i<(mode==="all"?3:2))})}
-function openWork(mode){applyModeFilter(mode);showScreen("work-screen")}
+function showScreen(id){["home-screen","search-screen","work-screen"].forEach(function(x){var e=document.getElementById(x);e.hidden=x!==id;e.setAttribute("aria-hidden",String(x!==id))});visibleScreen=id;document.getElementById("live-dock").hidden=id!=="work-screen";window.scrollTo(0,0)}
+function openWork(origin){workOrigin=origin||"home-screen";renderCatalog(true);showScreen("work-screen")}
+document.getElementById("open-pro-mode").onclick=function(){openWork("home-screen")};
 document.getElementById("open-search-mode").onclick=function(){showScreen("search-screen")};
-document.getElementById("open-pro-mode").onclick=function(){showScreen("pro-menu")};
-document.getElementById("pro-back").onclick=function(){showScreen("home-screen")};
+document.getElementById("work-back").onclick=function(){if(workOrigin==="search-screen")renderSearch();showScreen(workOrigin)};
 document.getElementById("search-back").onclick=function(){showScreen("home-screen")};
-document.getElementById("search-to-pro").onclick=function(){showScreen("pro-menu")};
-document.getElementById("open-learning").onclick=function(){openWork("learning")};
-document.getElementById("open-life").onclick=function(){openWork("life")};
-document.getElementById("work-back").onclick=function(){showScreen(activeMode==="all"?"search-screen":"pro-menu")};
-function normSearch(v){return String(v||"").toLocaleLowerCase().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[　\s・、,，。／「」『』（）()【】「」:：]/g,"").replace(/[\/]/g,"").replace(/小学/g,"").replace(/年生?/g,"年").replace(/科$/g,"")}
-function expandSearchWord(w){var aliases={算数:["算数","数学"],数学:["算数","数学"],国語:["国語"],社会:["社会","社会科"],社会科:["社会","社会科"],理科:["理科"],図工:["図工","図画工作"],図画工作:["図工","図画工作"],体育:["体育","運動"],運動:["体育","運動"],音楽:["音楽"],生活:["生活科","生活面","生活"],外国語:["外国語","英語"],英語:["外国語","英語"],道徳:["道徳"],行事:["行事","運動会","宿泊","遠足","学習発表会"]};return aliases[w]||[w]}
+document.getElementById("tab-learning").onclick=function(){switchMode("learning")};
+document.getElementById("tab-life").onclick=function(){switchMode("life")};
+document.getElementById("grade-select").onchange=function(){if(showGrade(this.value,true))build()};
+document.getElementById("category-select").onchange=function(){activeCategory=this.value;chosenPrimary="";chosenSecondary="";renderCatalog(true)};
+document.getElementById("primary-select").onchange=function(){chosenPrimary=this.value;chosenSecondary="";renderCatalog(true)};
+document.getElementById("secondary-select").onchange=function(){chosenSecondary=this.value;renderCatalog(true)};
+document.getElementById("live-open").onclick=function(){document.getElementById("finish-section").scrollIntoView({behavior:"smooth",block:"start"})};
+fillOptions(document.getElementById("good-select"),[{label:"追加しない",value:""}].concat(GOOD.map(function(g,i){return {label:g.n,value:String(i)}})),"");
+fillOptions(document.getElementById("close-select"),[{label:"追加しない",value:""}].concat(CLOSE.map(function(g,i){return {label:g.l,value:String(i)}})),"");
+document.getElementById("good-select").onchange=function(){goodSel=this.value===""?null:Number(this.value);build()};
+document.getElementById("close-select").onchange=function(){closeSel=this.value===""?null:Number(this.value);build()};
+document.getElementById("tone-select").onchange=function(){tone=this.value==="b"?"b":"a";renderCatalog(false);build()};
+document.getElementById("length-select").onchange=function(){setLengthMode(this.value);build()};
+["unit","kw","target","episode"].forEach(function(id){document.getElementById(id).addEventListener("input",build)});
+res.addEventListener("input",function(){manualEdited=true;info="";showQuality([]);document.getElementById("dupresult").textContent="";upd()});
+function syncSettings(){document.getElementById("good-select").value=goodSel===null?"":String(goodSel);document.getElementById("close-select").value=closeSel===null?"":String(closeSel);document.getElementById("tone-select").value=tone;document.getElementById("length-select").value=lengthMode}
+var manualEdited=false;
+function refreshSelections(){
+ if(!catalogReady)return;
+ document.querySelectorAll("#example-list [data-k]").forEach(function(b){var on=!!sel[b.getAttribute("data-k")];b.setAttribute("aria-pressed",String(on));var label=b.querySelector(".example-action");if(label)label.textContent=on?"✓ 選択済み":"＋ 追加する"});
+ renderSelected();
+ var hasText=!!res.textContent.trim();["copy","para","checkdup","dsave"].forEach(function(id){document.getElementById(id).disabled=!hasText});
+}
+document.getElementById("para").onclick=function(){
+ var before=res.textContent;
+ if(!before.trim())return;
+ if(manualEdited){document.getElementById("tool-status").textContent="直接編集した文章を保護するため、文末の自動変更は行いません。";return}
+ if(!selectedRefs().length&&goodSel===null&&closeSel===null){document.getElementById("tool-status").textContent="選択文例がないため、自動で文末を変更しません。";return}
+ var oldSeed=vseed,changed=false;
+ for(var i=0;i<3;i++){vseed++;build();if(res.textContent!==before){changed=true;break}}
+ if(!changed){vseed=oldSeed;build()}
+ document.getElementById("tool-status").textContent=changed?"文末の表現を調整しました。":"この文例には別の文末表現がありません。文章を直接編集できます。";
+};
+document.getElementById("clear").onclick=function(){
+ if((selectedRefs().length||res.textContent.trim()||document.getElementById("episode").value)&&!window.confirm("現在の入力と選択をリセットしますか？ 保存済みの下書きは残ります。"))return;
+ sel={};closeSel=null;goodSel=null;vseed=0;setLengthMode("fit");
+ ["episode","unit","kw","target"].forEach(function(id){document.getElementById(id).value=""});
+ syncSettings();build();document.getElementById("tool-status").textContent="入力と選択をリセットしました。";
+};
+document.getElementById("copy").onclick=function(){
+ var t=res.textContent,st=document.getElementById("copy-status");if(!t.trim())return;
+ function done(){st.textContent="コピーしました。"}
+ function fallback(){try{var range=document.createRange();range.selectNodeContents(res);var selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);if(document.execCommand("copy"))done();else st.textContent="文章を選択しました。端末のコピー操作をお試しください。"}catch(e){st.textContent="コピーできませんでした。文章を長押ししてコピーしてください。"}}
+ try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}
+};
+var modeSearchResults=[],searchPage=0;
+function renderSearch(){
+ var host=document.getElementById("mode-search-list");host.textContent="";
+ var start=searchPage*PAGE_SIZE;
+ modeSearchResults.slice(start,start+PAGE_SIZE).forEach(function(h){
+  var r={gi:h.gi,ii:h.ii,key:h.gi+"-"+h.ii},g=DATA[r.gi],it=g.items[r.ii],box=E("div","surface");
+  box.appendChild(E("div","example-meta",[g.g,gradeLabel(g),g.tb||"",it.l].filter(Boolean).join(" ／ ")));
+  box.appendChild(E("p","example-text",refText(r)));
+  var b=button(sel[r.key]?"選択済み・所見を編集":"この文例を追加",function(){useSearchResult(h)},"btn primary");box.appendChild(b);host.appendChild(box);
+ });
+ renderPaging(document.getElementById("search-pages"),modeSearchResults.length,searchPage,function(v){searchPage=v;renderSearch()});
+}
 function useSearchResult(h){
  if(!h)return;
- var group=DATA[h.gi],subject=group.g.split(/[：（]/)[0];
- if(group.gr||group.grades){
-  var nextGrade=group.gr?Number(group.gr):(h.wantedGrade&&gradeAllowed(group,h.wantedGrade)?h.wantedGrade:gradeAllowed(group,GRADE)?GRADE:group.grades[0]);
-  var changed=nextGrade!==GRADE||(group.tb&&TBS[subject]!==group.tb);
-  var hasRestricted=Object.keys(sel).some(function(k){var g=DATA[Number(k.split("-")[0])];return sel[k]&&g&&(g.gr||g.grades)});
-  if(changed&&(hasRestricted||group.grades)&&!window.confirm(nextGrade+"年・対象教科書に切り替えます。対象外の文例の選択が解除される場合があります。続けますか？"))return;
-  if(group.tb)TBS[subject]=group.tb;
-  showGrade(nextGrade);
-  document.querySelectorAll("[data-tbsj]").forEach(function(b){var t=b.getAttribute("data-tbsj").split("|");b.setAttribute("aria-pressed",String(TBS[t[0]]===t[1]))});
- }
- var key=h.gi+"-"+h.ii;
- var eventControl=Object.keys(eventControls).map(function(k){return eventControls[k]}).find(function(c){return c.gi===h.gi&&c.choices.indexOf(h.ii)>=0});
- if(eventControl&&eventControl.choices.some(function(i){return i!==h.ii&&sel[h.gi+"-"+i]})&&!window.confirm("同じ行事・分類で選択済みの文例をこの文例に置き換えますか？"))return;
- sel[key]=true;
- if(eventControl){eventControl.choices.forEach(function(i){if(i!==h.ii)sel[h.gi+"-"+i]=false});eventControl.show(h.ii)}
- openWork("all");
- document.querySelectorAll('[data-k="'+key+'"]').forEach(function(b){b.setAttribute("aria-pressed","true")});
- build();
- document.getElementById("live-panel").classList.add("show");
- document.getElementById("live-panel").setAttribute("aria-hidden","false");
-}
-function showModeSearchResult(){
- if(!modeSearchResults.length)return;
- var h=modeSearchResults[modeSearchPosition],g=DATA[h.gi],it=g.items[h.ii];
- var index=document.getElementById("mode-search-index"),body=document.getElementById("mode-search-text"),card=document.getElementById("mode-search-card");
- index.textContent=(modeSearchPosition+1)+" / "+modeSearchResults.length+"件　｜　"+h.category+"・"+gradeLabel(g)+"："+(it.l||"");
- body.textContent=(tone==="a"?(it.a||it.b||""):(it.b||it.a||""));card.hidden=false;
+ var g=DATA[h.gi],key=h.gi+"-"+h.ii;
+ var nextGrade=g.gr?Number(g.gr):(g.grades&&!gradeAllowed(g,GRADE)?(h.wantedGrade&&gradeAllowed(g,h.wantedGrade)?h.wantedGrade:g.grades[0]):GRADE);
+ if(h.wantedGrade&&gradeAllowed(g,h.wantedGrade))nextGrade=h.wantedGrade;
+ if(nextGrade!==GRADE&&!showGrade(nextGrade,true))return;
+ sel[key]=true;workOrigin="search-screen";openRefInCatalog({gi:h.gi,ii:h.ii,key:key});showScreen("work-screen");build();
 }
 function modeSearch(){
- var input=document.getElementById("mode-search-word"),status=document.getElementById("mode-search-status"),list=document.getElementById("mode-search-list"),card=document.getElementById("mode-search-card");
- var raw=input?input.value:"",words=raw.toLowerCase().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[\/／]/g," ").split(/[\s　、,，。・]+/).map(function(x){return x.replace(/小学/g,"").replace(/年生?/g,"年").replace(/[「」『』（）()]/g,"").trim()}).filter(Boolean);
- list.textContent="";card.hidden=true;modeSearchResults=[];
- if(!words.length){status.textContent="教科・学年・単元・文例の言葉を入力してください。";return}
+ var raw=document.getElementById("mode-search-word").value,status=document.getElementById("mode-search-status");
+ var words=raw.toLowerCase().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[\/／]/g," ").split(/[\s　、,，。・]+/).map(function(x){return x.replace(/小学/g,"").replace(/年生?/g,"年").replace(/[「」『』（）()]/g,"").trim()}).filter(Boolean);
+ modeSearchResults=[];searchPage=0;
+ if(!words.length){status.textContent="キーワードを入力してください。";renderSearch();return}
  var aliases={算数:["算数","数学"],数学:["算数","数学"],社会:["社会","社会科"],社会科:["社会","社会科"],図工:["図工","図画工作"],図画工作:["図工","図画工作"],体育:["体育","運動"],運動:["体育","運動"],外国語:["外国語","英語"],英語:["外国語","英語"],生活:["生活","生活科","生活面"],行事:["行事","運動会","宿泊","遠足","学習発表会"]};
  function norm(v){return String(v==null?"":v).toLowerCase().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[\/／]/g,"").replace(/[\s　・、,，。「」『』（）()]/g,"").replace(/小学/g,"").replace(/年生?/g,"年")}
- var yearWords=words.filter(function(w){return /^[1-6]年$/.test(w)}),otherWords=words.filter(function(w){return !/^[1-6]年$/.test(w)});
- DATA.forEach(function(grp,gi){(grp.items||[]).forEach(function(it,ii){
-  var groupName=String(grp.g||""),gradeMatch=groupName.match(/([1-6])年/),knownGrade=Number(grp.gr||(gradeMatch?gradeMatch[1]:0));
-  var hay=norm([groupName,grp.gr?grp.gr+"年":"",grp.tb||"",it.l,it.a,it.b].concat(Object.keys(it||{}).map(function(k){return it[k]})).join(" "));
-  var yearOK=!yearWords.length||yearWords.some(function(y){var wanted=Number(y.charAt(0));return knownGrade?knownGrade===wanted:gradeAllowed(grp,wanted)});
-  var textOK=otherWords.every(function(w){return (aliases[w]||[w]).some(function(a){return hay.indexOf(norm(a))>=0})});
-  if(yearOK&&textOK)modeSearchResults.push({gi:gi,ii:ii,category:groupName,wantedGrade:yearWords.length===1?Number(yearWords[0].charAt(0)):null});
+ var years=words.filter(function(w){return /^[1-6]年$/.test(w)}),other=words.filter(function(w){return !/^[1-6]年$/.test(w)});
+ DATA.forEach(function(g,gi){if(years.length&&!years.some(function(y){return gradeAllowed(g,Number(y.charAt(0)))}))return;g.items.forEach(function(it,ii){
+  var hay=norm([g.g,g.gr?g.gr+"年":"",g.tb||"",it.l,it.a,it.b].join(" "));
+  if(other.every(function(w){return (aliases[w]||[w]).some(function(a){return hay.indexOf(norm(a))>=0})}))modeSearchResults.push({gi:gi,ii:ii,wantedGrade:years.length===1?Number(years[0][0]):null});
  })});
- if(yearWords.length)modeSearchResults.sort(function(a,b){function rank(g){return g.gr?2:g.grades?1:0}return rank(DATA[b.gi])-rank(DATA[a.gi])});
- modeSearchPosition=0;
- if(modeSearchResults.length)showModeSearchResult();
- status.textContent=modeSearchResults.length?"検索結果："+modeSearchResults.length+"件":"該当する文例は見つかりませんでした。キーワードを一つに減らして試してください。";
- modeSearchResults.slice(0,60).forEach(function(h){var g=DATA[h.gi],it=g.items[h.ii],box=document.createElement("div"),meta=document.createElement("div"),body=document.createElement("div"),btn=document.createElement("button");box.className="mode-result";meta.className="mode-result-meta";meta.textContent=[h.category,gradeLabel(g),it.l].filter(Boolean).join(" ／ ");body.className="mode-result-text";body.textContent=(typeof tone!=="undefined"&&tone==="a")?(it.a||it.b||""):(it.b||it.a||"");btn.type="button";btn.className="btn";btn.textContent="この文例を所見に追加";btn.onclick=function(){useSearchResult(h)};box.appendChild(meta);box.appendChild(body);box.appendChild(btn);list.appendChild(box)});
- if(modeSearchResults.length>60){var more=document.createElement("p");more.className="count";more.textContent="表示は先頭60件です。キーワードを追加すると絞り込めます。";list.appendChild(more)}
+ if(years.length)modeSearchResults.sort(function(a,b){function rank(g){return g.gr?2:g.grades?1:0}return rank(DATA[b.gi])-rank(DATA[a.gi])});
+ status.textContent=modeSearchResults.length?"検索結果： "+modeSearchResults.length+"件（1ページ "+PAGE_SIZE+"件）":"該当する文例が見つかりません。言葉を減らしてお試しください。";renderSearch();
 }
 document.getElementById("mode-search-run").onclick=modeSearch;
 document.getElementById("mode-search-word").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();modeSearch()}});
-document.getElementById("mode-search-next").onclick=function(){if(modeSearchResults.length<2)return;modeSearchPosition=(modeSearchPosition+1)%modeSearchResults.length;showModeSearchResult()};
-document.getElementById("mode-search-use").onclick=function(){if(modeSearchResults.length)useSearchResult(modeSearchResults[modeSearchPosition])};
-
-// Quick category navigation: one tap jumps to the relevant group.
-(function(){var host=document.getElementById("quick-guide-buttons");if(!host)return;var labels=SUBJ.map(function(x){return x.name}).filter(function(n,i,a){var life=(n==="生活面"||n==="行事・特別活動"||n.indexOf("行事")>=0);return a.indexOf(n)===i&&(activeMode==="all"||(activeMode==="learning"&&!life)||(activeMode==="life"&&life))});labels.forEach(function(name){var b=document.createElement("button");b.type="button";b.textContent=name;b.setAttribute("data-mode-category",name);b.onclick=function(){var target=document.querySelector('#groups [data-category="'+name.replace(/"/g,'\\"')+'"]');if(target){target.scrollIntoView({behavior:"smooth",block:"start"});var d=target.querySelector("details");if(d)d.open=true;target.style.outline="2px solid #477d68";setTimeout(function(){target.style.outline=""},900)}};host.appendChild(b)})})();
-// Briefly highlight the persistent preview when generated text changes.
-var liveTextNode=document.getElementById("live-text");if(liveTextNode){new MutationObserver(function(){liveTextNode.classList.remove("flash-update");void liveTextNode.offsetWidth;liveTextNode.classList.add("flash-update")}).observe(liveTextNode,{childList:true,characterData:true,subtree:true})}
-
+catalogReady=true;showGrade(5,false);syncSettings();build();showScreen("home-screen");
 </script>
-
-
-
 </body>
 </html>
