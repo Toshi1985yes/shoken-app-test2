@@ -26,8 +26,22 @@ const $=document.getElementById.bind(document);
 const reset=()=>{run('sel={};goodSel=null;closeSel=null;tone="a";vseed=0;setLengthMode("fit")');for(const id of ['unit','kw','episode','target'])$(id).value='';run('build()')};
 const test=(title,f)=>{reset();f();console.log('PASS',title)};
 const total=run('DATA.reduce((n,g)=>n+g.items.length,0)');
-assert.equal(total,1846);
-test('all 1,846 examples × 2 tones generate complete nonempty text',()=>{
+assert.equal(total,2068);
+test('append-only data migration preserves legacy draft positions',()=>{
+ const crypto=require('node:crypto');
+ const before=run('JSON.stringify(DATA.slice(0,88))');
+ assert.equal(crypto.createHash('sha256').update(before).digest('hex'),'6554fb0fdc89a3b144007956f18a0170ad4e9fb9760d76b7005cbf0e370c9df0');
+ const newGroups=JSON.parse(run('JSON.stringify(DATA.slice(88))'));
+ assert.equal(newGroups.length,46);assert.equal(newGroups.reduce((n,g)=>n+g.items.length,0),222);
+ const legacy=new Set(JSON.parse(before).flatMap(g=>g.items).map(it=>it.a.replace(/。$/,'')));
+ const seen=new Set();
+ for(const g of newGroups){assert(g.original);assert(g.section);for(const it of g.items){assert(!legacy.has(it.a));assert(!seen.has(it.a));seen.add(it.a);assert(it.a.endsWith('いました'));assert(it.b.endsWith('いた'));}}
+});
+test('new data includes all intended underrepresented categories',()=>{
+ const count=run('JSON.stringify(DATA.slice(88).reduce((o,g)=>{var cat=g.g.split("（")[0];o[cat]=(o[cat]||0)+g.items.length;return o},{}))');
+ const c=JSON.parse(count);assert.equal(c['体育'],35);assert.equal(c['生活面'],32);assert.equal(c['学習面'],30);assert.equal(c['家庭科'],20);assert.equal(c['図工'],20);assert.equal(c['総合的な学習'],15);assert.equal(c['行事・特別活動'],25);
+});
+test('all 2,068 examples × 2 tones generate complete nonempty text',()=>{
  const errors=run(`(function(){var errs=[];DATA.forEach(function(g,gi){g.items.forEach(function(it,ii){["a","b"].forEach(function(t){tone=t;sel={};sel[gi+"-"+ii]=true;build();var expected=end(it[t]);if(!res.textContent.includes(expected)||!/[。！？!?]$/.test(res.textContent))errs.push([gi,ii,t,res.textContent]);})})});return errs})()`);
  assert.equal(errors.length,0,JSON.stringify(errors.slice(0,3)));
 });
