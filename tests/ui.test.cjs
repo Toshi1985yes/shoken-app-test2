@@ -1,0 +1,150 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+// Dependency-free smoke tests for the static UI. Browser interaction is checked separately.
+function setup(file){
+ const source=fs.readFileSync(file,'utf8'),script=source.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const stripped=source.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+ const top={tag:'root',attrs:{},text:'',children:[]},stack=[top];
+ const voids=new Set(['meta','link','img','input','br','hr','source','area','wbr','base','col','embed','param','track']);
+ for(const tok of stripped.match(/<!--[\s\S]*?-->|<![^>]*>|<\/?[a-z][^>]*>|[^<]+/gi)||[]){
+  if(tok.startsWith('<!'))continue;
+  if(tok.startsWith('</')){let tag=tok.match(/^<\/([\w-]+)/)[1].toLowerCase();for(let i=stack.length-1;i>0;i--)if(stack[i].tag===tag){stack.length=i;break}continue}
+  if(tok.startsWith('<')){
+   let m=tok.match(/^<([\w-]+)([\s\S]*?)>$/),tag=m[1].toLowerCase(),attrs={};
+   for(let x of m[2].matchAll(/([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g))attrs[x[1]]=x[2]??x[3]??x[4]??'';
+   let el={tag,attrs,text:'',children:[]};stack.at(-1).children.push(el);
+   // The markup uses HTML's optional </option> in its datalist only.
+   if(!voids.has(tag)&&!tok.endsWith('/>'))stack.push(el);
+  }else stack.at(-1).text+=tok;
+ }
+
+ class Element{
+  constructor(tag,attrs={},text=''){this.tagName=tag.toUpperCase();this.attrs={...attrs};this.childNodes=[];this.style={display:''};this._text=text;this.value=attrs.value||'';this.hidden='hidden' in attrs;this.open='open' in attrs;this.listeners={};this.classList={add:(x)=>{let a=new Set(this.className.split(/\s+/).filter(Boolean));a.add(x);this.className=[...a].join(' ')},remove:x=>{this.className=this.className.split(/\s+/).filter(y=>y!==x).join(' ')},toggle:(x,on)=>{if(on)this.classList.add(x);else this.classList.remove(x)}}}
+  get children(){return this.childNodes}
+  get firstChild(){return this.childNodes[0]}
+  get className(){return this.attrs.class||''}set className(s){this.attrs.class=s}
+  get textContent(){return this._text+this.children.map(x=>x.textContent).join('')}set textContent(s){this._text=String(s);this.childNodes=[]}
+  get offsetWidth(){return 100}
+  setAttribute(k,v){this.attrs[k]=String(v)}getAttribute(k){return this.attrs[k]??null}
+  appendChild(e){this.childNodes.push(e);e.parentElement=this;return e}
+  addEventListener(n,f){(this.listeners[n]??=[]).push(f)}
+  dispatch(n){const ev={preventDefault(){},key:'Enter'};this['on'+n]?.call(this,ev);for(const f of this.listeners[n]||[])f.call(this,ev)}
+  click(){this.dispatch('click')}
+  scrollIntoView(){}
+  matches(sel){
+   let m=sel.match(/^[a-z]+/i);if(m&&this.tagName!==m[0].toUpperCase())return false;
+   m=sel.match(/#([\w-]+)/);if(m&&this.attrs.id!==m[1])return false;
+   for(m of sel.matchAll(/\.([\w-]+)/g))if(!this.className.split(/\s+/).includes(m[1]))return false;
+   for(m of sel.matchAll(/\[([^=\]]+)(?:="([^"]*)")?\]/g))if(!(m[1] in this.attrs)||(m[2]!==undefined&&this.attrs[m[1]]!==m[2]))return false;
+   return true;
+  }
+  closest(s){for(let e=this;e;e=e.parentElement)if(e.matches(s))return e;return null}
+  querySelectorAll(sel){
+   const all=[];function walk(e){for(const c of e.children){all.push(c);walk(c)}}walk(this);
+   return all.filter(e=>sel.split(',').some(branch=>{
+     const tokens=branch.trim().split(/\s+/);let i=tokens.length-1;if(!e.matches(tokens[i]))return false;
+     while(i>0){i--;if(tokens[i]==='>'){if(--i<0)return false;e=e.parentElement;if(!e||!e.matches(tokens[i]))return false}else{let p=e.parentElement;while(p&&!p.matches(tokens[i]))p=p.parentElement;if(!p)return false;e=p}}return true;
+   }));
+  }
+  querySelector(s){return this.querySelectorAll(s)[0]||null}
+ }
+ function hydrate(j){let e=new Element(j.tag,j.attrs,j.text);j.children.forEach(c=>e.appendChild(hydrate(c)));return e}
+ const root=hydrate(top);let storage={};
+ root.getElementById=id=>root.querySelector('#'+id);root.createElement=tag=>new Element(tag);
+ const ctx=vm.createContext({document:root,window:{scrollTo(){},confirm(){return true}},localStorage:{getItem(k){return storage[k]},setItem(k,v){storage[k]=v}},MutationObserver:class{observe(){}},console,setTimeout(){},navigator:{clipboard:{writeText:async()=>{}}}});
+ const run=s=>vm.runInContext(s,ctx);run(script);return {root,run,$:id=>root.getElementById(id)}
+}
+const {root,run,$}=setup(process.argv[2]||'index_brand_20261225_stability.html');
+const eq=assert.equal;
+function check(name,fn){fn();console.log("PASS",name)}
+function select(id,value){$(id).value=value;$(id).dispatch('change')}
+function keys(){return root.querySelectorAll('#example-list [data-k]').map(e=>e.getAttribute('data-k'))}
+function chooseFirst(){root.querySelector('#example-list [data-k]').click()}
+check('initial screen and fixed grade',()=>{eq($('home-screen').hidden,false);eq($('work-screen').hidden,true);eq($('live-dock').hidden,true);eq(run('GRADE'),5);eq($('grade-select').value,'5')});
+check('all 2068 items reachable exactly once via catalog',()=>{
+ const r=JSON.parse(run('JSON.stringify(Object.values(CATALOG).flatMap(ps=>ps.flatMap(p=>p.sections.flatMap(s=>s.refs.map(r=>r.key)))))'));
+ eq(r.length,2068);eq(new Set(r).size,2068);
+});
+check('grade availability matches original data for all 6 grades',()=>{
+ for(let n=1;n<=6;n++){
+ const x=JSON.parse(run('JSON.stringify(Object.keys(CATALOG).flatMap(k=>filteredCatalog(k,'+n+').flatMap(p=>p.sections.flatMap(s=>s.refs.map(r=>r.key)))).sort())'));
+ const y=JSON.parse(run('JSON.stringify(DATA.flatMap((g,gi)=>gradeAllowed(g,'+n+')?g.items.map((it,ii)=>gi+"-"+ii):[]).sort())'));
+ assert.deepEqual(x,y);
+ }
+});
+check('one visible category and identical navigation for both tabs',()=>{
+ $('open-pro-mode').click();eq($('work-screen').hidden,false);eq($('live-dock').hidden,false);
+ eq($('category-select').value,'学習面');eq($('tab-learning').getAttribute('aria-pressed'),'true');
+ eq($('example-list').children.length,5);
+ $('tab-life').click();eq($('category-select').value,'生活面');eq($('tab-life').getAttribute('aria-pressed'),'true');
+ eq($('example-list').children.length,5);$('tab-learning').click();
+});
+check('selection persists and can be removed from any category',()=>{
+ chooseFirst();let k=keys()[0];eq(run('!!sel['+JSON.stringify(k)+']'),true);let first=$('result').textContent;assert(first.length>5);
+ $('tab-life').click();chooseFirst();eq(run('selectedRefs().length'),2);assert($('result').textContent.includes(first.slice(0,12)));
+ assert($('selected-summary').textContent.includes('2件'));
+ $('selected-list').children[0].children[1].click();eq(run('selectedRefs().length'),1);
+ $('tab-learning').click();eq(root.querySelector('#example-list [data-k]').getAttribute('aria-pressed'),'false');
+ $('clear').click();eq(run('selectedRefs().length'),0);eq($('result').textContent,'');
+});
+check('event names unique and 3 generic legacy examples merged into correct groups',()=>{
+ $('tab-life').click();select('category-select','行事・特別活動');
+ let opts=$('primary-select').children.map(o=>o.value);
+ eq(new Set(opts).size,opts.length);eq(opts.filter(x=>x==='運動会').length,1);assert(!opts.includes('校外学習'));assert(!opts.includes('委員会・代表委員'));
+ select('primary-select','運動会');eq($('secondary-select').value,'全体の姿');eq(keys()[0],'87-0');chooseFirst();assert($('result').textContent.includes('運動会'));
+ select('primary-select','遠足・校外学習');eq(keys()[0],'87-1');
+ select('primary-select','委員会・クラブ活動');eq(keys()[0],'87-2');
+});
+check('event pagination exposes all eight choices without a dead reroll button',()=>{
+ select('primary-select','運動会');select('secondary-select','練習');eq(keys().length,5);
+ let first=keys();eq($('catalog-pages').children[0].disabled,true);$('catalog-pages').children[2].click();eq(keys().length,3);eq($('catalog-pages').children[2].disabled,true);
+ eq(new Set(first.concat(keys())).size,8);$('catalog-pages').children[0].click();assert.deepEqual(keys(),first);
+});
+check('unit and textbook filtering does not offer empty choices',()=>{
+ $('tab-learning').click();select('category-select','国語');let opts=$('primary-select').children.map(o=>o.value);
+ assert(opts.some(x=>x.includes('東京書籍')));assert(opts.some(x=>x.includes('光村図書')));
+ select('primary-select',opts.find(x=>x.includes('光村図書')));
+ // Every unit option has a real result, and a single-unit group has hidden subselector
+ for(let o of $('secondary-select').children){select('secondary-select',o.value);assert(keys().length>0)}
+ select('category-select','体育');select('grade-select','1');assert(!$('primary-select').children.some(o=>o.value==='保健'));
+ select('grade-select','5');assert($('primary-select').children.some(o=>o.value==='保健'));
+});
+check('switch grade removes only incompatible selections',()=>{
+ $('clear').click();select('category-select','国語');let p=$('primary-select').children.find(o=>o.value.includes('東京書籍'));select('primary-select',p.value);chooseFirst();
+ let k=keys()[0];assert(run('!!sel['+JSON.stringify(k)+']'));
+ $('tab-life').click();chooseFirst();eq(run('selectedRefs().length'),2);select('grade-select','1');eq(run('selectedRefs().length'),1);eq(run('!!sel['+JSON.stringify(k)+']'),false);
+});
+check('search shows each result once, pages beyond first five work',()=>{
+ $('work-back').click();$('open-search-mode').click();eq($('search-screen').hidden,false);
+ $('mode-search-word').value='運動会';$('mode-search-run').click();eq($('mode-search-list').children.length,5);
+ let first=$('mode-search-list').children[0].textContent;assert(!$('search-pages').hidden);$('search-pages').children[2].click();assert($('mode-search-list').children[0].textContent!==first);
+ $('mode-search-list').children[0].children[2].click();eq($('work-screen').hidden,false);eq($('tab-life').getAttribute('aria-pressed'),'true');eq($('category-select').value,'行事・特別活動');eq($('primary-select').value,'運動会');assert(run('selectedRefs().length')>=2);
+ assert(root.querySelectorAll('#example-list [data-k]').some(b=>b.getAttribute('aria-pressed')==='true'));
+ $('work-back').click();eq($('search-screen').hidden,false);assert($('mode-search-list').children[0].textContent.includes('選択済み'));
+});
+check('no result and blank search show no pagination',()=>{
+ $('mode-search-word').value='不存在zzzzzz';$('mode-search-run').click();eq($('mode-search-list').children.length,0);eq($('search-pages').hidden,true);
+ $('mode-search-word').value='';$('mode-search-run').click();eq($('mode-search-list').children.length,0);
+});
+check('search grade matches and correct catalog selection',()=>{
+ $('mode-search-word').value='算数 ２年生';$('mode-search-run').click();assert(run('modeSearchResults.length')>0);$('mode-search-list').children[0].children[2].click();eq(run('GRADE'),2);eq($('grade-select').value,'2');eq($('category-select').value,'算数');assert(root.querySelectorAll('#example-list [data-k]').some(b=>b.getAttribute('aria-pressed')==='true'));
+});
+check('settings are functional and both tones available',()=>{
+ $('clear').click();$('tab-life').click();chooseFirst();let a=$('result').textContent;select('tone-select','b');assert($('result').textContent!==a);select('tone-select','a');select('good-select','1');assert(run('goodSel===1'));select('close-select','0');eq(run('closeSel'),0);$('target').value='100';$('target').dispatch('input');select('length-select','all');eq(run('lengthMode'),'all');assert($('result').textContent.length>0);
+});
+check('episode, save and exact manual-draft restore',()=>{
+ $('episode').value='友達に図を示して説明していました。';$('episode').dispatch('input');assert($('result').textContent.includes('友達に図を示して'));
+ $('result').textContent='手動で編集した所見です。';$('result').dispatch('input');$('dlabel').value='テスト';$('dsave').click();$('clear').click();eq($('result').textContent,'');
+ run('dapply(dload()[0])');eq($('result').textContent,'手動で編集した所見です。');eq($('live-dock-text').textContent,'手動で編集した所見です。');assert(run('selectedRefs().length')>0);
+});
+check('empty actions disabled, reset and no-result controls have feedback',()=>{
+ $('clear').click();for(let id of ['copy','para','checkdup','dsave'])eq($(id).disabled,true);
+ $('episode').value='具体的な姿を書きました。';$('episode').dispatch('input');eq($('copy').disabled,false);$('para').click();assert($('tool-status').textContent.includes('変更しません'));$('checkdup').click();assert($('dupresult').textContent.length>0);
+});
+check('all static action buttons and active selectors have handlers',()=>{
+ for(const el of root.querySelectorAll('button[id]')) assert(typeof el.onclick==='function'||(el.listeners.click||[]).length,el.getAttribute('id'));
+ for(const id of ['grade-select','category-select','primary-select','secondary-select','tone-select','good-select','close-select','length-select'])assert.equal(typeof $(id).onchange,'function',id);
+});
+check('manual draft remains intact if automatic wording is requested',()=>{
+ $('result').textContent='先生が書いた文章です。';$('result').dispatch('input');$('para').click();eq($('result').textContent,'先生が書いた文章です。');assert($('tool-status').textContent.includes('保護'));
+});
+console.log('ALL PHASE4 UI CHECKS PASSED');
