@@ -68,6 +68,7 @@ details[open]>summary{margin-bottom:10px;border-bottom:1px solid var(--line);pad
 .selected-row:last-child{border-bottom:0}.selected-body{flex:1;font-size:.88rem;overflow-wrap:anywhere}.selected-row .mini-btn{font-size:.81rem;flex-shrink:0;padding:7px 8px}
 #result{min-height:130px;white-space:pre-wrap;border:1px solid #9bb4ae;border-radius:10px;padding:12px;line-height:1.95;overflow-wrap:anywhere;background:#fafdfb}
 #quality-note,#tool-status{white-space:pre-wrap}
+#manual-status:not(:empty){color:var(--sub);font-size:.85rem;margin:8px 0}
 #quality-note:not([hidden]){background:#fff5d8;padding:10px;border-radius:8px}
 .search-row,.tool-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.search-row .fld{flex:1;width:auto;min-width:0}
 .search-row .btn{flex-shrink:0}
@@ -133,9 +134,11 @@ details[open]>summary{margin-bottom:10px;border-bottom:1px solid var(--line);pad
  </details>
  <section id="finish-section" class="surface finish">
   <div class="section-head"><h3>所見文を仕上げる</h3><span class="count" id="count" aria-live="polite">0文字</span></div>
-  <p class="count">直接編集できます。文例選択や文章の設定を変えると再生成されます。</p>
+  <p class="count">直接編集した文章は保護されます。直接編集後に文例や設定を反映する場合は再生成してください。</p>
   <div id="result" contenteditable="true" role="textbox" aria-label="所見文の下書き（直接編集できます）"></div>
   <div id="quality-note" class="count" aria-live="polite" hidden></div>
+  <div id="manual-status" aria-live="polite"></div>
+  <button class="btn ghost" id="regenerate" type="button" hidden>文例・設定から再生成</button>
   <button class="btn primary" id="copy" type="button">所見文をコピー</button><div id="copy-status" class="count" aria-live="polite"></div>
  </section>
  <details class="surface" id="extra-tools">
@@ -901,12 +904,21 @@ function composeObservations(rows,style,seed){
  });
  return out.join("");
 }
-function build(){
+// Once directly edited or restored, the visible draft is authoritative until explicitly regenerated.
+var manualEdited=false;
+function protectText(){
+ manualEdited=true;info="";showQuality([]);
+ document.getElementById("context-note").textContent="文章を保護中です。単元・キーワードの変更は再生成するまで本文に反映されません。";
+ document.getElementById("epnote").textContent=document.getElementById("episode").value.trim()?"文章を保護中です。具体的な姿の変更は再生成するまで本文に反映されません。":"";
+ upd();
+}
+function build(force){
+ if(manualEdited&&force!==true){protectText();return}
  var rows=[],notes=[],omitted=[],duplicates=[],seen=Object.create(null);
  var unit=document.getElementById("unit").value.trim(),kw=document.getElementById("kw").value.trim().split(/[、,，\s]+/).filter(Boolean);
  var contextNote=document.getElementById("context-note"),target=parseInt(document.getElementById("target").value,10);
  var episode=document.getElementById("episode").value.trim(),rf=refine(episode,tone),epS=rf.text;
- var epnote=document.getElementById("epnote");epnote.textContent=episode?(rf.notes.length?"推敲："+rf.notes.join("／"):"入力した内容を維持しています。"):"";
+ var episodeMessage=episode?(rf.notes.length?"推敲："+rf.notes.join("／"):"入力した内容を維持しています。"):"";
  // Keep distinct selected observations. Attach the event context only when it isn't already present.
  SUBJ.forEach(function(sj){
   sj.units.concat(sj.gens).forEach(function(gi){
@@ -919,7 +931,7 @@ function build(){
   });
  });
  // Unit and keywords provide context only: never invent an achievement from a topic label.
- contextNote.textContent="教科共通の文例を1教科分選ぶと、その学習の書き出しに反映します。";
+ var contextMessage="教科共通の文例を1教科分選ぶと、その学習の書き出しに反映します。";
  if(unit||kw.length){
   var academic=rows.filter(function(r){return academicSubject(r.category)}),subjects=Array.from(new Set(academic.map(function(r){return r.category})));
   var eligible=academic.length&&subjects.length===1&&!academic.some(function(r){return r.unit||!opening(r.text)});
@@ -927,9 +939,9 @@ function build(){
    var kwS=kw.length>1?kw.slice(0,-1).join("、")+"や"+kw[kw.length-1]:(kw[0]||"");
    var prefix=unit?(kwS?"「"+unit+"」で"+kwS+"を扱う学習では、":"「"+unit+"」の学習では、"):kwS+"についての学習では、";
    academic.forEach(function(r){r.text=prefix+r.text.slice(opening(r.text).length)});
-   contextNote.textContent="入力した単元・キーワードを文例の書き出しに反映しました。";
+   contextMessage="入力した単元・キーワードを文例の書き出しに反映しました。";
   }else{
-   contextNote.textContent="単元・キーワードは本文に未反映です。1教科の共通文例を選ぶか、具体的な姿を記述してください（単元別文例の内容は維持します）。";
+   contextMessage="単元・キーワードは本文に未反映です。1教科の共通文例を選ぶか、具体的な姿を記述してください（単元別文例の内容は維持します）。";
    if(unit||kw.length)notes.push("入力した単元・キーワードは本文に未反映です。");
   }
  }
@@ -960,7 +972,10 @@ function build(){
    omitted.push(rows[index].label);rows.splice(index,1);
   }
  }
- res.textContent=render();if(typeof manualEdited!=="undefined")manualEdited=false;
+ var next=render();
+ if(manualEdited&&next!==res.textContent&&!window.confirm("直接編集・復元した文章を、現在の文例と設定から再生成した文章に置き換えますか？"))return;
+ manualEdited=false;
+ res.textContent=next;contextNote.textContent=contextMessage;document.getElementById("epnote").textContent=episodeMessage;
  document.getElementById("dupresult").textContent="";
  if(duplicates.length)notes.push("完全に同じ文をまとめました："+duplicates.join("、"));
  if(omitted.length)notes.push("文字数のため省いた選択項目："+omitted.join("、")+"。「選択した内容を優先」で戻せます。");
@@ -971,10 +986,13 @@ function build(){
 }
 function upd(){
  var t=res.textContent,n=charCount(t),tg=parseInt(document.getElementById("target").value,10),status=info||"";
- if(tg>0){status=" ／ 目安"+tg+"字"+status;if(n>tg)status+="（"+(n-tg)+"字超過・要確認）";else if(!info&&n>0&&n<tg*0.7)status+="（まだ項目を足せます）";}
+ if(tg>0){status=" ／ 目安"+tg+"字"+status;if(n>tg)status+="（"+(n-tg)+"字超過・要確認）";else if(!manualEdited&&!info&&n>0&&n<tg*0.7)status+="（まだ項目を足せます）";}
  cnt.textContent=n+"文字"+status;
  document.getElementById("live-dock-text").textContent=t||"項目を選ぶと所見文がここに表示されます。";
- document.getElementById("live-count").textContent=n+"文字";
+ document.getElementById("live-count").textContent=n+"文字"+(manualEdited?"・保護中":"");
+ var manualStatus=document.getElementById("manual-status"),message=manualEdited?"文章を保護中です。文例・設定の変更は自動では反映されません。":"";
+ if(manualStatus.textContent!==message)manualStatus.textContent=message;
+ document.getElementById("regenerate").hidden=!manualEdited;
  refreshSelections();
 }
 var DKEY="shoken_drafts_v1";
@@ -999,11 +1017,13 @@ function dsaveNow(){
  document.getElementById("dmsg").textContent=dstore(a)?"保存しました。":"保存できませんでした。";
  drender()}
 function dapply(d){
+ if(manualEdited&&(typeof d.text!=="string"||d.text!==res.textContent)&&!window.confirm("現在の保護中の文章を、保存した下書きに置き換えますか？"))return;
+ manualEdited=false;
  sel=d.sel||{};goodSel=d.good===undefined?null:d.good;closeSel=d.close===undefined?null:d.close;tone=d.tone==="b"?"b":"a";vseed=d.vseed||0;setLengthMode(d.lengthMode);
  Object.keys(d.tbs||{}).forEach(function(k){if(TBS.hasOwnProperty(k))TBS[k]=d.tbs[k]});
  ["unit","kw","target","episode"].forEach(function(id){document.getElementById(id).value=d[id]||""});
  showGrade(d.grade||GRADE,false);syncSettings();renderCatalog(true);build();
- if(typeof d.text==="string"){res.textContent=d.text;manualEdited=true;info="";showQuality([]);upd()}
+ if(typeof d.text==="string"){res.textContent=d.text;protectText()}
  document.getElementById("dmsg").textContent="下書きを開きました。";
 }
 document.getElementById("dsave").onclick=dsaveNow;
@@ -1077,9 +1097,9 @@ document.getElementById("close-select").onchange=function(){closeSel=this.value=
 document.getElementById("tone-select").onchange=function(){tone=this.value==="b"?"b":"a";renderCatalog(false);build()};
 document.getElementById("length-select").onchange=function(){setLengthMode(this.value);build()};
 ["unit","kw","target","episode"].forEach(function(id){document.getElementById(id).addEventListener("input",build)});
-res.addEventListener("input",function(){manualEdited=true;info="";showQuality([]);document.getElementById("dupresult").textContent="";upd()});
+res.addEventListener("input",function(){document.getElementById("dupresult").textContent="";protectText()});
+document.getElementById("regenerate").onclick=function(){build(true)};
 function syncSettings(){document.getElementById("good-select").value=goodSel===null?"":String(goodSel);document.getElementById("close-select").value=closeSel===null?"":String(closeSel);document.getElementById("tone-select").value=tone;document.getElementById("length-select").value=lengthMode}
-var manualEdited=false;
 function refreshSelections(){
  if(!catalogReady)return;
  document.querySelectorAll("#example-list [data-k]").forEach(function(b){var on=!!sel[b.getAttribute("data-k")];b.setAttribute("aria-pressed",String(on));var label=b.querySelector(".example-action");if(label)label.textContent=on?"✓ 選択済み":"＋ 追加する"});
@@ -1098,7 +1118,7 @@ document.getElementById("para").onclick=function(){
 };
 document.getElementById("clear").onclick=function(){
  if((selectedRefs().length||res.textContent.trim()||document.getElementById("episode").value)&&!window.confirm("現在の入力と選択をリセットしますか？ 保存済みの下書きは残ります。"))return;
- sel={};closeSel=null;goodSel=null;vseed=0;setLengthMode("fit");
+ manualEdited=false;sel={};closeSel=null;goodSel=null;vseed=0;setLengthMode("fit");
  ["episode","unit","kw","target"].forEach(function(id){document.getElementById(id).value=""});
  syncSettings();build();document.getElementById("tool-status").textContent="入力と選択をリセットしました。";
 };

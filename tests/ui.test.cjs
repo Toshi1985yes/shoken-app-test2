@@ -50,10 +50,11 @@ function setup(file){
  function hydrate(j){let e=new Element(j.tag,j.attrs,j.text);j.children.forEach(c=>e.appendChild(hydrate(c)));return e}
  const root=hydrate(top);let storage={};
  root.getElementById=id=>root.querySelector('#'+id);root.createElement=tag=>new Element(tag);
- const ctx=vm.createContext({document:root,window:{scrollTo(){},confirm(){return true}},localStorage:{getItem(k){return storage[k]},setItem(k,v){storage[k]=v}},MutationObserver:class{observe(){}},console,setTimeout(){},navigator:{clipboard:{writeText:async()=>{}}}});
- const run=s=>vm.runInContext(s,ctx);run(script);return {root,run,$:id=>root.getElementById(id)}
+ const confirmState={answer:true,messages:[]};
+ const ctx=vm.createContext({document:root,window:{scrollTo(){},confirm(message){confirmState.messages.push(message);return confirmState.answer}},localStorage:{getItem(k){return storage[k]},setItem(k,v){storage[k]=v}},MutationObserver:class{observe(){}},console,setTimeout(){},navigator:{clipboard:{writeText:async()=>{}}}});
+ const run=s=>vm.runInContext(s,ctx);run(script);return {root,run,$:id=>root.getElementById(id),confirmState}
 }
-const {root,run,$}=setup(process.argv[2]||'index_brand_20261225_stability.html');
+const {root,run,$,confirmState}=setup(process.argv[2]||'index_brand_20261225_stability.html');
 const eq=assert.equal;
 function check(name,fn){fn();console.log("PASS",name)}
 function select(id,value){$(id).value=value;$(id).dispatch('change')}
@@ -147,4 +148,46 @@ check('all static action buttons and active selectors have handlers',()=>{
 check('manual draft remains intact if automatic wording is requested',()=>{
  $('result').textContent='先生が書いた文章です。';$('result').dispatch('input');$('para').click();eq($('result').textContent,'先生が書いた文章です。');assert($('tool-status').textContent.includes('保護'));
 });
-console.log('ALL PHASE4 UI CHECKS PASSED');
+check('manual draft stays frozen across all generation inputs and catalog changes',()=>{
+ const manual=$('result').textContent;confirmState.messages.length=0;confirmState.answer=false;
+ for(const [id,value] of [['tone-select','b'],['good-select','0'],['close-select','1'],['length-select','all']])select(id,value);
+ for(const [id,value] of [['unit','運輸と貿易'],['kw','地図'],['target','200'],['episode','友達と資料を読み比べていました。']]){
+  $(id).value=value;$(id).dispatch('input');eq($('result').textContent,manual);
+ }
+ $('tab-learning').click();chooseFirst();eq($('result').textContent,manual);eq(run('selectedRefs().length'),1);
+ $('selected-list').children[0].children[1].click();eq(run('selectedRefs().length'),0);eq($('result').textContent,manual);
+ eq(confirmState.messages.length,0);eq($('live-dock-text').textContent,manual);assert($('live-count').textContent.includes('保護中'));
+ assert($('manual-status').textContent.includes('反映されません'));assert($('context-note').textContent.includes('保護中'));assert($('epnote').textContent.includes('保護中'));eq($('regenerate').hidden,false);
+});
+check('explicit regeneration asks once; cancel preserves draft and acceptance applies settings',()=>{
+ const manual=$('result').textContent;confirmState.messages.length=0;
+ $('regenerate').click();eq(confirmState.messages.length,1);eq($('result').textContent,manual);eq($('regenerate').hidden,false);
+ assert($('context-note').textContent.includes('保護中'));
+ confirmState.answer=true;$('regenerate').click();eq(confirmState.messages.length,2);assert($('result').textContent.includes('友達と資料を読み比べて'));assert($('result').textContent!==manual);eq(run('manualEdited'),false);eq($('regenerate').hidden,true);
+ eq($('manual-status').textContent,'');assert(!$('live-count').textContent.includes('保護中'));
+});
+check('regenerating identical text does not interrupt or prompt',()=>{
+ const original=$('result').textContent;$('result').dispatch('input');confirmState.messages.length=0;confirmState.answer=false;
+ $('regenerate').click();eq(confirmState.messages.length,0);eq($('result').textContent,original);eq(run('manualEdited'),false);
+});
+check('search additions also preserve the manually edited text without a prompt',()=>{
+ $('result').textContent='検索から追加しても本文を残します。';$('result').dispatch('input');
+ $('work-back').click();if($('search-screen').hidden===true)$('open-search-mode').click();
+ $('mode-search-word').value='運動会';$('mode-search-run').click();confirmState.messages.length=0;
+ $('mode-search-list').children[0].children[2].click();eq($('result').textContent,'検索から追加しても本文を残します。');
+ assert(run('selectedRefs().length')>0);eq(confirmState.messages.length,0);eq($('regenerate').hidden,false);
+});
+check('cancelled restore and reset preserve both the protected text and selected settings',()=>{
+ const before=run('JSON.stringify(sel)'),manual=$('result').textContent;confirmState.messages.length=0;
+ run('dapply(dload()[0])');eq(confirmState.messages.length,1);eq($('result').textContent,manual);eq(run('JSON.stringify(sel)'),before);
+ $('clear').click();eq(confirmState.messages.length,2);eq($('result').textContent,manual);eq(run('JSON.stringify(sel)'),before);
+ confirmState.answer=true;run('dapply(dload()[0])');eq($('result').textContent,'手動で編集した所見です。');eq($('regenerate').hidden,false);
+ select('tone-select','b');eq($('result').textContent,'手動で編集した所見です。');
+ $('clear').click();eq($('result').textContent,'');eq($('regenerate').hidden,true);eq(run('manualEdited'),false);
+});
+check('empty manual edits are not silently regenerated; explicit regeneration remains available',()=>{
+ $('episode').value='具体的な姿を書きました。';$('episode').dispatch('input');$('result').textContent='';$('result').dispatch('input');
+ $('episode').value='友達を支えていました。';$('episode').dispatch('input');eq($('result').textContent,'');eq($('copy').disabled,true);eq($('regenerate').hidden,false);
+ $('regenerate').click();assert($('result').textContent.includes('友達を支えて'));eq($('copy').disabled,false);
+});
+console.log('ALL UI CHECKS PASSED');
