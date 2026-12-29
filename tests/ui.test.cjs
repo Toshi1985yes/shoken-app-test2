@@ -190,4 +190,70 @@ check('empty manual edits are not silently regenerated; explicit regeneration re
  $('episode').value='友達を支えていました。';$('episode').dispatch('input');eq($('result').textContent,'');eq($('copy').disabled,true);eq($('regenerate').hidden,false);
  $('regenerate').click();assert($('result').textContent.includes('友達を支えて'));eq($('copy').disabled,false);
 });
+
+// Storage tests use only synthetic draft data, never real student information.
+const savedKey='shoken_drafts_v1';
+function storedRaw(){return run('localStorage.getItem(DKEY)')}
+function setRaw(raw){run('localStorage.setItem(DKEY,'+JSON.stringify(raw)+')')}
+function fixture(n){
+ const sample=JSON.parse(storedRaw())[0];
+ return Array.from({length:n},(_,i)=>({...sample,label:'テスト'+i,text:'保存済み文章'+i+'。',time:'2026/12/29 00:00:'+i}));
+}
+check('100th save succeeds; 101st is refused without changing any saved draft or current work',()=>{
+ eq(run('DKEY'),savedKey);
+ assert($('dcount').textContent.includes('1 / 100件'));
+ const original=fixture(99);setRaw(JSON.stringify(original));run('drender()');
+ eq($('dlist').children.length,99);assert($('dcount').textContent.includes('99 / 100件'));
+ $('result').textContent='100件目の文章です。';$('result').dispatch('input');$('dsave').click();
+ const full=storedRaw(),drafts=JSON.parse(full);
+ eq(drafts.length,100);eq(drafts[0].text,'100件目の文章です。');assert.deepEqual(drafts.slice(1),original);
+ assert($('dcount').textContent.includes('100 / 100件'));assert($('dcount').textContent.includes('上限'));
+ $('result').textContent='101件目の編集中の文章です。';$('result').dispatch('input');$('dlabel').value='新しいメモ';$('dsave').click();
+ eq(storedRaw(),full);eq($('result').textContent,'101件目の編集中の文章です。');eq($('dlabel').value,'新しいメモ');
+ eq($('dlist').children.length,100);assert($('dmsg').textContent.includes('新規保存できません'));assert($('dmsg').textContent.includes('既存の下書きは削除されません'));
+});
+check('pre-existing over-limit data is retained exactly, never truncated',()=>{
+ const past=JSON.stringify(fixture(102));setRaw(past);run('drender()');$('dsave').click();
+ eq(storedRaw(),past);eq($('dlist').children.length,102);assert($('dcount').textContent.includes('102 / 100件'));
+});
+check('stale deletion after a storage change is refused and list refreshes',()=>{
+ const orig=fixture(100);setRaw(JSON.stringify(orig));run('drender()');
+ const stale=$('dlist').children[0].children[3];
+ orig.unshift({...orig[0],label:'別タブの追加',text:'別タブの文章。'});orig.pop();
+ const changed=JSON.stringify(orig);setRaw(changed);
+ confirmState.answer=true;stale.click();
+ eq(storedRaw(),changed);assert($('dmsg').textContent.includes('保存内容が変更されました'));assert($('dlist').children[0].textContent.includes('別タブの追加'));
+});
+check('deletion requires confirmation, deletes only selected draft, then allows a new save',()=>{
+ const before=storedRaw(),original=JSON.parse(before),current=$('result').textContent;
+ confirmState.messages.length=0;confirmState.answer=false;$('dlist').children[2].children[3].click();
+ eq(storedRaw(),before);eq(confirmState.messages.length,1);
+ confirmState.answer=true;$('dlist').children[2].children[3].click();
+ const expected=original.filter((_,i)=>i!==2);
+ assert.deepEqual(JSON.parse(storedRaw()),expected);eq($('result').textContent,current);assert($('dcount').textContent.includes('99 / 100件'));
+ assert($('dmsg').textContent.includes('選択した下書きを削除'));
+ $('dsave').click();const after=JSON.parse(storedRaw());eq(after.length,100);eq(after[0].text,current);assert.deepEqual(after.slice(1),expected);
+});
+check('invalid JSON, non-array and unreadable draft data are not overwritten',()=>{
+ const valid=storedRaw(),manual=$('result').textContent;
+ for(const invalid of ['', '{broken', '{}', 'null', '[null]', '[{"text":42}]']){
+  setRaw(invalid);run('drender()');eq($('dlist').children.length,0);assert($('dlist').textContent.includes('停止'));
+  $('dsave').click();eq(storedRaw(),invalid);eq($('result').textContent,manual);assert($('dmsg').textContent.includes('新規保存しませんでした'));
+ }
+ setRaw(valid);run('drender()');
+ const stale=$('dlist').children[0].children[3];
+ run('var readBefore=localStorage.getItem;localStorage.getItem=function(){throw new Error("blocked read")}');
+ try{stale.click();assert($('dmsg').textContent.includes('削除しませんでした'));$('dsave').click();assert($('dmsg').textContent.includes('新規保存しませんでした'))}
+ finally{run('localStorage.getItem=readBefore;drender()')}
+ eq(storedRaw(),valid);eq($('result').textContent,manual);
+});
+check('storage write failure preserves old drafts, current input and reports save/delete failure',()=>{
+ const old=JSON.stringify(fixture(99));setRaw(old);run('drender()');
+ const current=$('result').textContent;
+ run('var writeBefore=localStorage.setItem;localStorage.setItem=function(){throw new Error("QuotaExceededError")}');
+ try{
+  $('dsave').click();eq(storedRaw(),old);eq($('result').textContent,current);assert($('dmsg').textContent.includes('保存できませんでした'));assert($('dcount').textContent.includes('99 / 100件'));
+  confirmState.answer=true;$('dlist').children[0].children[3].click();eq(storedRaw(),old);assert($('dmsg').textContent.includes('削除できませんでした'));eq($('dlist').children.length,99);
+ }finally{run('localStorage.setItem=writeBefore')}
+});
 console.log('ALL UI CHECKS PASSED');

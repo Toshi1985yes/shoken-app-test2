@@ -146,8 +146,8 @@ details[open]>summary{margin-bottom:10px;border-bottom:1px solid var(--line);pad
   <div class="tool-row"><button class="btn ghost" id="para" type="button">文末を変える</button><button class="btn ghost" id="checkdup" type="button">重複チェック</button></div>
   <p class="count">文末を変える操作は、対応する表現がある場合のみ有効です。重複チェックは事実や意味の正しさまで判定しません。</p>
   <div id="tool-status" class="count" aria-live="polite"></div><div id="dupresult" aria-live="polite"></div>
-  <h4>端末に下書きを保存</h4><p class="count">このブラウザ内にのみ保存されます。</p>
-  <input class="fld" id="dlabel" type="text" placeholder="メモ（児童の氏名は入れない）"><div class="tool-row"><button class="btn ghost" id="dsave" type="button">端末に保存</button><span class="count" id="dmsg"></span></div>
+  <h4>端末に下書きを保存</h4><p class="count">このブラウザ内にのみ保存されます。上限に達しても、既存の下書きは自動削除しません。</p><p class="count" id="dcount"></p>
+  <input class="fld" id="dlabel" type="text" placeholder="メモ（児童の氏名は入れない）"><div class="tool-row"><button class="btn ghost" id="dsave" type="button">端末に保存</button><span class="count" id="dmsg" role="status" aria-live="polite"></span></div>
   <div id="dlist"></div>
   <button class="btn danger" id="clear" type="button">入力と選択をリセット</button>
  </details>
@@ -995,26 +995,48 @@ function upd(){
  document.getElementById("regenerate").hidden=!manualEdited;
  refreshSelections();
 }
-var DKEY="shoken_drafts_v1";
-function dload(){try{var a=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+var DKEY="shoken_drafts_v1",DRAFT_LIMIT=100;
+function dload(){
+ // Treat only a missing storage key as empty. Never overwrite unreadable data.
+ try{
+  var raw=localStorage.getItem(DKEY),a=raw==null?[]:JSON.parse(raw);
+  return Array.isArray(a)&&a.every(function(d){return d&&typeof d==="object"&&!Array.isArray(d)&&(d.text==null||typeof d.text==="string")})?a:null;
+ }catch(e){return null}
+}
+function dmessage(message){document.getElementById("dmsg").textContent=message}
 function dstore(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 function drender(){
  var box=document.getElementById("dlist");box.textContent="";
- var a=dload();
+ var a=dload(),count=document.getElementById("dcount");
+ if(a===null){
+  count.textContent="保存件数を確認できません。";box.textContent="保存済みデータを読み込めません。既存データを保護するため、保存・削除を停止しています。";return;
+ }
+ count.textContent="保存件数："+a.length+" / "+DRAFT_LIMIT+"件"+(a.length>=DRAFT_LIMIT?"（上限に達しています。既存の下書きは残ります。）":"");
  if(!a.length){box.textContent="保存した下書きはまだありません。";return}
+ var snapshot=JSON.stringify(a);
  a.forEach(function(d,i){
   var row=document.createElement("div");row.style.cssText="border-top:1px solid var(--line);padding:8px 0";
   var t=document.createElement("div");t.style.fontSize=".85rem";t.textContent=(d.label||"（メモなし）")+"　"+d.time;
   var p=document.createElement("div");p.className="count";p.textContent=(d.text||"").slice(0,48)+((d.text||"").length>48?"…":"");
   var bo=document.createElement("button");bo.type="button";bo.className="btn ghost";bo.textContent="開く";bo.onclick=function(){dapply(d)};
-  var bd=document.createElement("button");bd.type="button";bd.className="btn ghost";bd.style.marginLeft="8px";bd.textContent="削除";bd.onclick=function(){var x=dload();x.splice(i,1);if(window.confirm("この下書きを削除しますか？")){dstore(x);drender()}};
+  var bd=document.createElement("button");bd.type="button";bd.className="btn ghost";bd.style.marginLeft="8px";bd.textContent="削除";bd.onclick=function(){
+   if(!window.confirm("この下書きを削除しますか？"))return;
+   var x=dload();
+   if(x===null){dmessage("保存済みデータを読み込めないため、削除しませんでした。");drender();return}
+   // A stale list (e.g. from another tab) must never delete a different draft.
+   if(JSON.stringify(x)!==snapshot){dmessage("保存内容が変更されました。最新の一覧を確認してから、もう一度選んでください。");drender();return}
+   x.splice(i,1);
+   dmessage(dstore(x)?"選択した下書きを削除しました。":"削除できませんでした。既存の下書きは変更していません。");
+   drender();
+  };
   row.appendChild(t);row.appendChild(p);row.appendChild(bo);row.appendChild(bd);box.appendChild(row)})}
 function gv(id){return document.getElementById(id).value}
 function dsaveNow(){
  var a=dload();
+ if(a===null){dmessage("保存済みデータを読み込めないため、新規保存しませんでした。編集中の文章は残っています。");drender();return}
+ if(a.length>=DRAFT_LIMIT){dmessage("保存上限（"+DRAFT_LIMIT+"件）に達したため、新規保存できません。既存の下書きは削除されません。編集中の文章をコピーするか、不要な下書きを確認して削除してください。");drender();return}
  a.unshift({label:gv("dlabel").trim(),time:new Date().toLocaleString("ja-JP"),text:res.textContent,sel:JSON.parse(JSON.stringify(sel)),good:goodSel,close:closeSel,tone:tone,grade:GRADE,tbs:JSON.parse(JSON.stringify(TBS)),unit:gv("unit"),kw:gv("kw"),target:gv("target"),episode:gv("episode"),vseed:vseed,lengthMode:lengthMode,eventRandom:JSON.parse(JSON.stringify(eventRandom))});
- if(a.length>100)a.length=100;
- document.getElementById("dmsg").textContent=dstore(a)?"保存しました。":"保存できませんでした。";
+ dmessage(dstore(a)?"保存しました。":"保存できませんでした。端末の保存容量やブラウザ設定を確認してください。既存の下書きと編集中の文章は変更していません。");
  drender()}
 function dapply(d){
  if(manualEdited&&(typeof d.text!=="string"||d.text!==res.textContent)&&!window.confirm("現在の保護中の文章を、保存した下書きに置き換えますか？"))return;
