@@ -1039,7 +1039,8 @@ function dsaveNow(){
  dmessage(dstore(a)?"保存しました。":"保存できませんでした。端末の保存容量やブラウザ設定を確認してください。既存の下書きと編集中の文章は変更していません。");
  drender()}
 function dapply(d){
- if(manualEdited&&(typeof d.text!=="string"||d.text!==res.textContent)&&!window.confirm("現在の保護中の文章を、保存した下書きに置き換えますか？"))return;
+ // Protect generated text too; legacy drafts without text may regenerate a different result.
+ if((manualEdited||res.textContent!=="")&&(typeof d.text!=="string"||d.text!==res.textContent)&&!window.confirm("現在の文章を、保存した下書きに置き換えますか？ 残したい文章はキャンセルして保存・コピーしてください。"))return;
  manualEdited=false;
  sel=d.sel||{};goodSel=d.good===undefined?null:d.good;closeSel=d.close===undefined?null:d.close;tone=d.tone==="b"?"b":"a";vseed=d.vseed||0;setLengthMode(d.lengthMode);
  Object.keys(d.tbs||{}).forEach(function(k){if(TBS.hasOwnProperty(k))TBS[k]=d.tbs[k]});

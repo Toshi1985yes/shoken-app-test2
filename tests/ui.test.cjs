@@ -256,4 +256,58 @@ check('storage write failure preserves old drafts, current input and reports sav
   confirmState.answer=true;$('dlist').children[0].children[3].click();eq(storedRaw(),old);assert($('dmsg').textContent.includes('削除できませんでした'));eq($('dlist').children.length,99);
  }finally{run('localStorage.setItem=writeBefore')}
 });
+// Restoring another draft must guard generated text as well as direct edits.
+check('cancelled restore preserves generated text, preview, selections, settings and saved data',()=>{
+ const ui=setup(process.argv[2]||'index_brand_20261225_stability.html'),$=ui.$,run=ui.run,cf=ui.confirmState;
+ $('open-pro-mode').click();
+ ui.root.querySelector('#example-list [data-k]').click();
+ $('dlabel').value='保存した下書き';$('dsave').click();
+ $('clear').click();$('tab-life').click();ui.root.querySelector('#example-list [data-k]').click();
+ $('tone-select').value='b';$('tone-select').dispatch('change');
+ for(const [id,value] of [['episode','友達に声をかけていました。'],['unit','学習の記録'],['kw','資料'],['target','200']]){
+  $(id).value=value;$(id).dispatch('input');
+ }
+ $('dlabel').value='編集中のメモ';
+ const snapshot=()=>JSON.stringify({
+  state:run('JSON.stringify({sel,goodSel,closeSel,tone,GRADE,TBS,vseed,lengthMode,manualEdited,modeMemory,activeMode,activeCategory,chosenPrimary,chosenSecondary,catalogPage})'),
+  inputs:['unit','kw','target','episode','dlabel','grade-select','tone-select','length-select','category-select','primary-select','secondary-select'].map(id=>$(id).value),
+  text:['result','live-dock-text','live-count','selected-summary','dmsg'].map(id=>$(id).textContent),
+  storage:run('localStorage.getItem(DKEY)')
+ });
+ eq(run('manualEdited'),false);assert($('result').textContent.length>0);
+ assert($('result').textContent!==run('dload()[0].text'));
+ const before=snapshot();cf.messages.length=0;cf.answer=false;
+ $('dlist').children[0].children[2].click();eq(cf.messages.length,1);eq(snapshot(),before);
+ cf.answer=true;$('dlist').children[0].children[2].click();
+ eq(cf.messages.length,2);eq($('result').textContent,run('dload()[0].text'));eq($('live-dock-text').textContent,$('result').textContent);eq(run('manualEdited'),true);
+});
+check('identical generated text and a blank new draft restore without unnecessary confirmation',()=>{
+ const ui=setup(process.argv[2]||'index_brand_20261225_stability.html'),$=ui.$,run=ui.run,cf=ui.confirmState;
+ $('open-pro-mode').click();ui.root.querySelector('#example-list [data-k]').click();$('dsave').click();
+ const saved=$('result').textContent;eq(run('manualEdited'),false);
+ cf.messages.length=0;cf.answer=false;$('dlist').children[0].children[2].click();
+ eq(cf.messages.length,0);eq($('result').textContent,saved);eq(run('manualEdited'),true);
+ cf.answer=true;$('clear').click();eq($('result').textContent,'');eq(run('manualEdited'),false);
+ cf.messages.length=0;cf.answer=false;$('dlist').children[0].children[2].click();
+ eq(cf.messages.length,0);eq($('result').textContent,saved);
+});
+check('legacy draft without saved text prompts before replacing generated text',()=>{
+ const ui=setup(process.argv[2]||'index_brand_20261225_stability.html'),$=ui.$,run=ui.run,cf=ui.confirmState;
+ $('open-pro-mode').click();ui.root.querySelector('#example-list [data-k]').click();$('dsave').click();
+ run('var old=dload()[0];delete old.text;dstore([old]);drender()');
+ $('episode').value='工夫して取り組んでいました。';$('episode').dispatch('input');
+ const before=$('result').textContent,selection=run('JSON.stringify(sel)');
+ eq(run('manualEdited'),false);cf.answer=false;cf.messages.length=0;
+ $('dlist').children[0].children[2].click();
+ eq(cf.messages.length,1);eq($('result').textContent,before);eq(run('JSON.stringify(sel)'),selection);eq($('episode').value,'工夫して取り組んでいました。');
+ cf.answer=true;$('dlist').children[0].children[2].click();
+ eq(cf.messages.length,2);eq($('episode').value,'');assert($('result').textContent!==before);
+});
+check('explicitly emptied manual text still requires confirmation before restore',()=>{
+ const ui=setup(process.argv[2]||'index_brand_20261225_stability.html'),$=ui.$,run=ui.run,cf=ui.confirmState;
+ $('open-pro-mode').click();ui.root.querySelector('#example-list [data-k]').click();$('dsave').click();
+ $('result').textContent='';$('result').dispatch('input');eq(run('manualEdited'),true);
+ cf.answer=false;cf.messages.length=0;$('dlist').children[0].children[2].click();
+ eq(cf.messages.length,1);eq($('result').textContent,'');eq(run('manualEdited'),true);
+});
 console.log('ALL UI CHECKS PASSED');
